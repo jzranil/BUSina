@@ -58,12 +58,12 @@
                                         @if ($reservation->isPending())
                                             <x-confirm-action :action="route('portal.reservations.approve', $reservation)" method="PATCH" variant="success"
                                                               title="Approve {{ $reservation->booking_code }}?" message="The customer will see this booking as Approved." confirm="Approve"
-                                                              button-class="btn-ghost btn-sm text-emerald-700 hover:bg-emerald-50" title="Approve">
+                                                              button-class="btn-ghost btn-sm text-emerald-700 hover:bg-emerald-50">
                                                 <x-icon name="check" class="h-4 w-4" /><span class="sr-only">Approve</span>
                                             </x-confirm-action>
                                             <x-confirm-action :action="route('portal.reservations.reject', $reservation)" method="PATCH" :remarks="true"
                                                               title="Reject {{ $reservation->booking_code }}?" message="The seats will be released for other passengers." confirm="Reject"
-                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50" title="Reject">
+                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50">
                                                 <x-icon name="x" class="h-4 w-4" /><span class="sr-only">Reject</span>
                                             </x-confirm-action>
                                         @endif

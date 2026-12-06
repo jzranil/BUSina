@@ -51,7 +51,12 @@ Route::middleware([
     Route::middleware('role:admin,employee')->prefix('portal')->name('portal.')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
 
-        Route::resource('buses', Portal\BusController::class);
+        // Buses with soft delete. "archived" comes before the {bus} routes so it is not read as a bus id.
+        Route::get('buses', [Portal\BusController::class, 'index'])->name('buses.index');
+        Route::get('buses/archived', [Portal\BusController::class, 'archived'])->name('buses.archived');
+        Route::delete('buses/{id}', [Portal\BusController::class, 'destroy'])->name('buses.destroy');
+        Route::post('buses/{id}/restore', [Portal\BusController::class, 'restore'])->name('buses.restore');
+        Route::resource('buses', Portal\BusController::class)->except(['index', 'destroy']);
         Route::resource('routes', Portal\BusRouteController::class)->parameters(['routes' => 'busRoute']);
         Route::resource('schedules', Portal\ScheduleController::class);
 
