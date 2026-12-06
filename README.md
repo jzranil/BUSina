@@ -18,8 +18,20 @@ php artisan serve
 
 Open http://localhost:8000.
 
-After pulling changes that touch migrations, run `php artisan migrate:fresh --seed` again.
-This **wipes the local database** and recreates the demo data.
+After pulling new migrations, run `php artisan migrate` (keeps your data).
+Use `php artisan migrate:fresh --seed` only when you want to **wipe the local database** and recreate the demo data.
+
+## Joining tables and soft delete (Finals lab)
+
+- **Join:** `Portal\ScheduleController@index` joins `schedules` with `buses` and `routes`
+  (`join()` = INNER JOIN) and selects aliases such as `bus_number` and `route_name`, shown in
+  `resources/views/portal/schedules/index.blade.php`. Search (`q`) and pagination are kept.
+- **Soft delete (buses):** migration `2026_12_06_114417_add_deleted_at_to_buses_table` adds `deleted_at`;
+  `App\Models\Bus` uses the `SoftDeletes` trait. `Portal\BusController` has `index()` (active),
+  `archived()` (`onlyTrashed()`), `destroy()` (sets `deleted_at`) and `restore()` (sets it back to NULL).
+  Views: `portal/buses/displayactive.blade.php` and `portal/buses/displayarchived.blade.php`.
+  Routes: `portal.buses.index`, `portal.buses.archived`, `portal.buses.destroy` (DELETE) and `portal.buses.restore` (POST).
+  A bus with upcoming trips can't be deleted; archived buses can't be booked or scheduled, but past trips still show them.
 
 ## Demo accounts
 

@@ -48,7 +48,7 @@ class PageRenderTest extends TestCase
 
         $urls = [
             '/portal', '/portal/reservations', '/portal/reservations?status=pending', "/portal/reservations/{$reservation->reservation_id}",
-            '/portal/buses', '/portal/buses?q=BUS&status=active', '/portal/buses/create', "/portal/buses/{$bus->bus_id}", "/portal/buses/{$bus->bus_id}/edit",
+            '/portal/buses', '/portal/buses?q=BUS&status=active', '/portal/buses/archived', '/portal/schedules?q=Baguio', '/portal/buses/create', "/portal/buses/{$bus->bus_id}", "/portal/buses/{$bus->bus_id}/edit",
             '/portal/routes', '/portal/routes/create', "/portal/routes/{$route->route_id}", "/portal/routes/{$route->route_id}/edit",
             '/portal/schedules', '/portal/schedules?status=scheduled', '/portal/schedules/create', "/portal/schedules/{$schedule->schedule_id}", "/portal/schedules/{$schedule->schedule_id}/edit",
             '/portal/users', '/portal/users/create', "/portal/users/{$user->user_id}/edit",

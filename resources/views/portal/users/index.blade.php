@@ -51,7 +51,7 @@
                                         @unless ($u->is(auth()->user()))
                                             <x-confirm-action :action="route('portal.users.destroy', $u)" method="DELETE"
                                                               title="Delete {{ $u->name }}?" message="Their reservations are kept but will no longer be linked to an account." confirm="Delete"
-                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700" title="Delete">
+                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700">
                                                 <x-icon name="trash" class="h-4 w-4" /><span class="sr-only">Delete {{ $u->name }}</span>
                                             </x-confirm-action>
                                         @endunless
