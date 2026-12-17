@@ -81,6 +81,17 @@
                 @endif
             @endif
         </div>
+
+        <!-- Contact number (required for customers: used to reach them about bookings) -->
+        <div class="col-span-6 sm:col-span-4">
+            <x-label for="contact_number">
+                Contact number @if ($this->user->isCustomer())<span class="text-red-600">*</span>@endif
+            </x-label>
+            <x-input id="contact_number" type="tel" inputmode="tel" class="mt-1 block w-full" wire:model="state.contact_number"
+                     placeholder="09171234567" autocomplete="tel" />
+            <p class="mt-1 text-xs text-gray-500">Philippine mobile number, e.g. 09171234567 or +639171234567.</p>
+            <x-input-error for="contact_number" class="mt-2" />
+        </div>
     </x-slot>
 
     <x-slot name="actions">

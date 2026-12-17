@@ -48,7 +48,7 @@
                                         <a href="{{ route('portal.routes.edit', $busRoute) }}" class="btn-ghost btn-sm" title="Edit"><x-icon name="pencil" class="h-4 w-4" /><span class="sr-only">Edit</span></a>
                                         <x-confirm-action :action="route('portal.routes.destroy', $busRoute)" method="DELETE"
                                                           title="Delete route {{ $busRoute->route_name }}?" message="This cannot be undone. Routes with trips cannot be deleted." confirm="Delete"
-                                                          button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700" title="Delete">
+                                                          button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700">
                                             <x-icon name="trash" class="h-4 w-4" /><span class="sr-only">Delete</span>
                                         </x-confirm-action>
                                     </div>

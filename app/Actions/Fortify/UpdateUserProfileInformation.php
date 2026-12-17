@@ -17,10 +17,18 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     public function update(User $user, array $input): void
     {
+        // Accept "0917 123 4567" or "0917-123-4567"
+        $input['contact_number'] = preg_replace('/[\s-]/', '', (string) ($input['contact_number'] ?? '')) ?: null;
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            // users.user_id is the primary key, so ignore by that column (Jetstream's default used "id")
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->user_id, 'user_id')],
+            // Customers need a mobile number for bookings; staff may leave it blank
+            'contact_number' => [$user->isCustomer() ? 'required' : 'nullable', 'regex:/^(09|\+639)\d{9}$/'],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
+        ], [
+            'contact_number.regex' => 'Enter a Philippine mobile number, like 09171234567 or +639171234567.',
         ])->validateWithBag('updateProfileInformation');
 
         if (isset($input['photo'])) {
@@ -34,6 +42,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->forceFill([
                 'name' => $input['name'],
                 'email' => $input['email'],
+                'contact_number' => $input['contact_number'],
             ])->save();
         }
     }
@@ -48,6 +57,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         $user->forceFill([
             'name' => $input['name'],
             'email' => $input['email'],
+            'contact_number' => $input['contact_number'],
             'email_verified_at' => null,
         ])->save();
 

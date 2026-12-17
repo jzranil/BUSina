@@ -45,7 +45,14 @@ The seeder also adds 6 buses, 6 routes, trips for the next 7 days and sample res
 | Staff portal | `/portal/...` | admin, employee | `Portal\*` |
 | Users, Activity Logs | `/portal/users`, `/portal/activity-logs` | admin only | `Portal\UserController`, `Portal\ActivityLogController` |
 
-Booking rules (seat holding, approve / reject / cancel) live in `app/Services/ReservationService.php`.
+Booking rules (seat holding, approve / reject / cancel, change seats, boarding) live in `app/Services/ReservationService.php`.
+
+- **Boarding:** on the trip day, staff mark approved bookings as *Boarded* from the trip page or the reservation page.
+- **Change seats:** customers can move a *pending* booking to other seats (same number of passengers) from My Reservations.
+- **Reports (admin):** `/portal/reports` shows revenue, seats sold and occupancy by route for a date range,
+  with CSV downloads and a print view (Print / Save PDF).
+- **Profile:** customers keep their contact number up to date on the Profile page; it prefills the booking form.
+- **Time zone:** the app runs on Philippine time (`APP_TIMEZONE=Asia/Manila`), which decides "today" for bookings and boarding.
 Run `php artisan route:list --except-vendor` to see every route and its view.
 
 ## Front end

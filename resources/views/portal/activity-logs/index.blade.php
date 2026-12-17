@@ -2,11 +2,11 @@
     <x-page-header title="Activity logs" subtitle="Every booking, approval and change made in BUSina." />
 
     @php
-        $types = ['reservation' => 'Reservations', 'bus' => 'Buses', 'route' => 'Routes', 'schedule' => 'Schedules', 'user' => 'Users'];
-        $icons = ['reservation' => 'ticket', 'bus' => 'bus', 'route' => 'map', 'schedule' => 'calendar', 'user' => 'users'];
+        $types = ['reservation' => 'Reservations', 'bus' => 'Buses', 'route' => 'Routes', 'schedule' => 'Schedules', 'user' => 'Users', 'report' => 'Reports'];
+        $icons = ['reservation' => 'ticket', 'bus' => 'bus', 'route' => 'map', 'schedule' => 'calendar', 'user' => 'users', 'report' => 'chart'];
         $tones = [
             'created' => 'bg-sky-50 text-sky-600', 'updated' => 'bg-violet-50 text-violet-600', 'deleted' => 'bg-red-50 text-red-600',
-            'approved' => 'bg-emerald-50 text-emerald-600', 'rejected' => 'bg-red-50 text-red-600', 'canceled' => 'bg-slate-100 text-slate-600',
+            'approved' => 'bg-emerald-50 text-emerald-600', 'rejected' => 'bg-red-50 text-red-600', 'canceled' => 'bg-slate-100 text-slate-600', 'boarded' => 'bg-indigo-50 text-indigo-600', 'exported' => 'bg-amber-50 text-amber-600', 'seats_changed' => 'bg-violet-50 text-violet-600',
         ];
         $filtered = request()->hasAny(['q', 'type']);
     @endphp

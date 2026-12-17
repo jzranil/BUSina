@@ -58,13 +58,19 @@
                                         @if ($reservation->isPending())
                                             <x-confirm-action :action="route('portal.reservations.approve', $reservation)" method="PATCH" variant="success"
                                                               title="Approve {{ $reservation->booking_code }}?" message="The customer will see this booking as Approved." confirm="Approve"
-                                                              button-class="btn-ghost btn-sm text-emerald-700 hover:bg-emerald-50" title="Approve">
+                                                              button-class="btn-ghost btn-sm text-emerald-700 hover:bg-emerald-50">
                                                 <x-icon name="check" class="h-4 w-4" /><span class="sr-only">Approve</span>
                                             </x-confirm-action>
                                             <x-confirm-action :action="route('portal.reservations.reject', $reservation)" method="PATCH" :remarks="true"
                                                               title="Reject {{ $reservation->booking_code }}?" message="The seats will be released for other passengers." confirm="Reject"
-                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50" title="Reject">
+                                                              button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50">
                                                 <x-icon name="x" class="h-4 w-4" /><span class="sr-only">Reject</span>
+                                            </x-confirm-action>
+                                        @elseif ($reservation->canBeBoarded())
+                                            <x-confirm-action :action="route('portal.reservations.board', $reservation)" method="PATCH" variant="success"
+                                                              title="Mark {{ $reservation->booking_code }} as boarded?" message="Confirm that all {{ $reservation->passenger_count }} passenger(s) are on the bus." confirm="Mark boarded"
+                                                              button-class="btn-ghost btn-sm text-indigo-700 hover:bg-indigo-50">
+                                                <x-icon name="bus" class="h-4 w-4" /><span class="sr-only">Mark boarded</span>
                                             </x-confirm-action>
                                         @endif
                                         <a href="{{ route('portal.reservations.show', $reservation) }}" class="btn-ghost btn-sm" title="View"><x-icon name="eye" class="h-4 w-4" /><span class="sr-only">View</span></a>

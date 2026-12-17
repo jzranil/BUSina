@@ -22,6 +22,7 @@ class Reservation extends Model
         'approved' => 'Approved',
         'rejected' => 'Rejected',
         'canceled' => 'Canceled',
+        'boarded' => 'Boarded',
     ];
 
     protected $fillable = [
@@ -36,6 +37,7 @@ class Reservation extends Model
         'reviewed_by',
         'reviewed_at',
         'remarks',
+        'boarded_at',
     ];
 
     protected function casts(): array
@@ -44,6 +46,7 @@ class Reservation extends Model
             'passenger_count' => 'integer',
             'total_fare' => 'decimal:2',
             'reviewed_at' => 'datetime',
+            'boarded_at' => 'datetime',
         ];
     }
 
@@ -71,6 +74,13 @@ class Reservation extends Model
     public function isActive(): bool
     {
         return in_array($this->status, ['pending', 'approved'], true);
+    }
+
+    /** Approved, and the trip day has come: staff can mark the passengers as boarded. */
+    public function canBeBoarded(): bool
+    {
+        return $this->status === 'approved'
+            && ! $this->schedule->departure_date->isAfter(today());
     }
 
     public function isPending(): bool

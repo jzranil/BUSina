@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ChangeSeatsRequest;
 use App\Http\Requests\StoreReservationRequest;
 use App\Models\Reservation;
 use App\Models\Schedule;
@@ -44,6 +45,7 @@ class ReservationController extends Controller
 
         return redirect()
             ->route('customer.reservations.show', $reservation)
+            ->with('booked', true)
             ->with('success', "Reservation {$reservation->booking_code} was submitted and is waiting for approval.");
     }
 
@@ -53,6 +55,30 @@ class ReservationController extends Controller
         $reservation->load(['schedule.route', 'schedule.bus', 'seats', 'reviewer']);
 
         return view('customer.reservations.show', compact('reservation'));
+    }
+
+    /** Seat map for moving a pending booking to other seats. */
+    public function editSeats(Reservation $reservation)
+    {
+        Gate::authorize('changeSeats', $reservation);
+        $reservation->load(['schedule.route', 'schedule.bus', 'seats']);
+
+        $ownSeats = $reservation->seats->pluck('seat_number')->map(fn ($n) => (int) $n)->all();
+
+        return view('customer.reservations.seats', [
+            'reservation' => $reservation,
+            // Seats held by other bookings; this booking's own seats show as selected, not occupied
+            'takenSeats' => array_values(array_diff($reservation->schedule->takenSeatNumbers(), $ownSeats)),
+        ]);
+    }
+
+    public function updateSeats(ChangeSeatsRequest $request, Reservation $reservation)
+    {
+        $this->reservations->changeSeats($reservation, $request->user(), $request->validated('passengers'));
+
+        return redirect()
+            ->route('customer.reservations.show', $reservation)
+            ->with('success', 'Your seats were changed to '.$reservation->seats->pluck('seat_number')->sort()->implode(', ').'.');
     }
 
     public function cancel(Request $request, Reservation $reservation)
