@@ -12,13 +12,27 @@
                               title="Reject this reservation?" message="Its seats will be released for other passengers." confirm="Reject" button-class="btn-danger">
                 <x-icon name="x" class="h-4 w-4" /> Reject
             </x-confirm-action>
-        @elseif (auth()->user()->can('cancel', $reservation))
-            <x-confirm-action :action="route('portal.reservations.cancel', $reservation)" method="PATCH"
-                              title="Cancel this reservation?" message="Its seats will be released for other passengers." confirm="Cancel reservation" button-class="btn-secondary">
-                Cancel reservation
-            </x-confirm-action>
+        @else
+            @if ($reservation->canBeBoarded())
+                <x-confirm-action :action="route('portal.reservations.board', $reservation)" method="PATCH" variant="success"
+                                  title="Mark {{ $reservation->booking_code }} as boarded?" message="Confirm that all {{ $reservation->passenger_count }} passenger(s) are on the bus." confirm="Mark boarded" button-class="btn-success">
+                    <x-icon name="bus" class="h-4 w-4" /> Mark boarded
+                </x-confirm-action>
+            @endif
+            @can('cancel', $reservation)
+                <x-confirm-action :action="route('portal.reservations.cancel', $reservation)" method="PATCH"
+                                  title="Cancel this reservation?" message="Its seats will be released for other passengers." confirm="Cancel reservation" button-class="btn-secondary">
+                    Cancel reservation
+                </x-confirm-action>
+            @endcan
         @endif
     </x-page-header>
+
+    @if ($reservation->status === 'approved' && ! $reservation->canBeBoarded())
+        <p class="mb-6 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+            Approved. You can mark these passengers as boarded on the trip day ({{ $trip->departsAt()->format('M j, Y') }}).
+        </p>
+    @endif
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="card p-5 lg:col-span-2">
@@ -77,6 +91,9 @@
                         <div><dt class="text-slate-500">On</dt><dd class="font-medium text-slate-900">{{ $reservation->reviewed_at->format('M j, Y g:i A') }}</dd></div>
                         @if ($reservation->remarks)
                             <div><dt class="text-slate-500">Remarks</dt><dd class="font-medium text-slate-900">{{ $reservation->remarks }}</dd></div>
+                        @endif
+                        @if ($reservation->boarded_at)
+                            <div><dt class="text-slate-500">Boarded</dt><dd class="font-medium text-slate-900">{{ $reservation->boarded_at->format('M j, Y g:i A') }}</dd></div>
                         @endif
                     </dl>
                 </div>

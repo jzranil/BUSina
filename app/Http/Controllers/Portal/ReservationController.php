@@ -63,6 +63,14 @@ class ReservationController extends Controller
         return back()->with('success', "Reservation {$reservation->booking_code} was rejected and its seats were released.");
     }
 
+    public function board(Request $request, Reservation $reservation)
+    {
+        Gate::authorize('review', $reservation);
+        $this->reservations->markBoarded($reservation, $request->user());
+
+        return back()->with('success', "Reservation {$reservation->booking_code} was marked as boarded.");
+    }
+
     public function cancel(Request $request, Reservation $reservation)
     {
         Gate::authorize('cancel', $reservation);

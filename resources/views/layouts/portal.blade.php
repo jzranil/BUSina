@@ -22,6 +22,7 @@
     ];
     if ($user->isAdmin()) {
         $nav[] = ['label' => 'Users', 'route' => 'portal.users.index', 'icon' => 'users', 'active' => 'portal.users.*'];
+        $nav[] = ['label' => 'Reports', 'route' => 'portal.reports.index', 'icon' => 'chart', 'active' => 'portal.reports.*'];
         $nav[] = ['label' => 'Activity Logs', 'route' => 'portal.activity-logs.index', 'icon' => 'logs', 'active' => 'portal.activity-logs.*'];
     }
     $nav[] = ['label' => 'Profile', 'route' => 'profile.show', 'icon' => 'user', 'active' => 'profile.show'];
@@ -34,7 +35,7 @@
     <div x-show="mobileOpen" x-transition.opacity x-cloak class="fixed inset-0 z-40 bg-slate-900/60 lg:hidden" @click="mobileOpen = false"></div>
 
     {{-- Sidebar: drawer on mobile, collapsible on desktop --}}
-    <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-900 transition-all duration-200 lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-900 transition-all duration-200 lg:translate-x-0 print:hidden"
            :class="[mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0', collapsed ? 'lg:w-20' : 'lg:w-64']"
            aria-label="Portal navigation">
         <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4">
@@ -81,8 +82,8 @@
     </aside>
 
     {{-- Main column --}}
-    <div class="transition-all duration-200" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
-        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <div class="transition-all duration-200 print:!pl-0" :class="collapsed ? 'lg:pl-20' : 'lg:pl-64'">
+        <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8 print:hidden">
             <button type="button" class="-ml-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" @click="mobileOpen = true" aria-label="Open menu">
                 <x-icon name="menu" class="h-6 w-6" />
             </button>

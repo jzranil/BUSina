@@ -19,7 +19,7 @@ class DashboardController extends Controller
             'active_routes' => BusRoute::active()->count(),
             'trips_today' => Schedule::whereDate('departure_date', today())->where('status', '!=', 'canceled')->count(),
             'pending_reservations' => Reservation::where('status', 'pending')->count(),
-            'approved_revenue' => (float) Reservation::where('status', 'approved')->sum('total_fare'),
+            'approved_revenue' => (float) Reservation::whereIn('status', ['approved', 'boarded'])->sum('total_fare'),
         ];
 
         // Reservations made per day over the last 7 days (grouped in PHP so it works on SQLite and MySQL)

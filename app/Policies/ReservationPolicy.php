@@ -25,6 +25,14 @@ class ReservationPolicy
         return $reservation->isActive() && $reservation->schedule->departsAt()->isFuture();
     }
 
+    /** Only the customer who booked, while the booking is pending and the trip is still open. */
+    public function changeSeats(User $user, Reservation $reservation): bool
+    {
+        return $this->owns($user, $reservation)
+            && $reservation->isPending()
+            && $reservation->schedule->isBookable();
+    }
+
     public function review(User $user, Reservation $reservation): bool
     {
         return $user->isStaff();

@@ -45,6 +45,8 @@ Route::middleware([
         Route::get('/my/reservations', [Customer\ReservationController::class, 'index'])->name('reservations.index');
         Route::get('/my/reservations/{reservation}', [Customer\ReservationController::class, 'show'])->name('reservations.show');
         Route::patch('/my/reservations/{reservation}/cancel', [Customer\ReservationController::class, 'cancel'])->name('reservations.cancel');
+        Route::get('/my/reservations/{reservation}/seats', [Customer\ReservationController::class, 'editSeats'])->name('reservations.seats.edit');
+        Route::put('/my/reservations/{reservation}/seats', [Customer\ReservationController::class, 'updateSeats'])->name('reservations.seats.update');
     });
 
     // Staff portal (admin + employee)
@@ -60,11 +62,14 @@ Route::middleware([
         Route::patch('reservations/{reservation}/approve', [Portal\ReservationController::class, 'approve'])->name('reservations.approve');
         Route::patch('reservations/{reservation}/reject', [Portal\ReservationController::class, 'reject'])->name('reservations.reject');
         Route::patch('reservations/{reservation}/cancel', [Portal\ReservationController::class, 'cancel'])->name('reservations.cancel');
+        Route::patch('reservations/{reservation}/board', [Portal\ReservationController::class, 'board'])->name('reservations.board');
 
         // Admin only
         Route::middleware('role:admin')->group(function () {
             Route::resource('users', Portal\UserController::class)->except('show');
             Route::get('activity-logs', Portal\ActivityLogController::class)->name('activity-logs.index');
+            Route::get('reports', [Portal\ReportController::class, 'index'])->name('reports.index');
+            Route::get('reports/export', [Portal\ReportController::class, 'export'])->name('reports.export');
         });
     });
 });

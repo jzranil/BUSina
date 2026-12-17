@@ -52,7 +52,7 @@ class PageRenderTest extends TestCase
             '/portal/routes', '/portal/routes/create', "/portal/routes/{$route->route_id}", "/portal/routes/{$route->route_id}/edit",
             '/portal/schedules', '/portal/schedules?status=scheduled', '/portal/schedules/create', "/portal/schedules/{$schedule->schedule_id}", "/portal/schedules/{$schedule->schedule_id}/edit",
             '/portal/users', '/portal/users/create', "/portal/users/{$user->user_id}/edit",
-            '/portal/activity-logs', '/portal/activity-logs?type=reservation',
+            '/portal/activity-logs', '/portal/activity-logs?type=reservation', '/portal/reports', '/portal/reports?from=2020-01-01&to=2030-12-31',
             '/user/profile',
         ];
 
@@ -82,6 +82,11 @@ class PageRenderTest extends TestCase
         }
 
         $this->actingAs($customer)->get("/trips/{$trip->schedule_id}")->assertSee('Reserve seats');
+
+        // Pending booking: "Change seats" link and its seat map page
+        $pending = $customer->reservations()->where('status', 'pending')->firstOrFail();
+        $this->actingAs($customer)->get("/my/reservations/{$pending->reservation_id}")->assertSee('Change seats');
+        $this->actingAs($customer)->get("/my/reservations/{$pending->reservation_id}/seats")->assertOk()->assertSee('Save new seats');
     }
 
     public function test_friendly_error_pages(): void

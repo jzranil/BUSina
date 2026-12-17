@@ -68,7 +68,7 @@
                                         <a href="{{ route('portal.schedules.edit', $schedule) }}" class="btn-ghost btn-sm" title="Edit"><x-icon name="pencil" class="h-4 w-4" /><span class="sr-only">Edit</span></a>
                                         <x-confirm-action :action="route('portal.schedules.destroy', $schedule)" method="DELETE"
                                                           title="Delete this trip?" message="Trips that already have reservations cannot be deleted; set them to Canceled instead." confirm="Delete"
-                                                          button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700" title="Delete">
+                                                          button-class="btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700">
                                             <x-icon name="trash" class="h-4 w-4" /><span class="sr-only">Delete</span>
                                         </x-confirm-action>
                                     </div>

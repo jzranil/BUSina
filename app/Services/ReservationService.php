@@ -118,6 +118,84 @@ class ReservationService
         return $reservation;
     }
 
+    /**
+     * Customer moves a pending booking to other seats (same number of passengers, so the fare is unchanged).
+     * Runs in one transaction: if any new seat was just taken, nothing changes.
+     *
+     * @param  array<int, array{seat_number:int, passenger_name:string}>  $passengers
+     */
+    public function changeSeats(Reservation $reservation, User $actor, array $passengers): Reservation
+    {
+        $this->ensureStatus($reservation, ['pending'], 'Seats can only be changed while the reservation is pending approval.');
+
+        $reservation->loadMissing('schedule.bus', 'schedule.route', 'seats');
+        $schedule = $reservation->schedule;
+
+        if (! $schedule->isBookable()) {
+            throw ValidationException::withMessages(['schedule' => 'This trip is no longer open, so seats cannot be changed.']);
+        }
+        if (count($passengers) !== $reservation->passenger_count) {
+            throw ValidationException::withMessages(['passengers' => "Choose exactly {$reservation->passenger_count} seat(s)."]);
+        }
+
+        $oldSeats = $reservation->seats->pluck('seat_number')->sort()->implode(', ');
+        $newNumbers = array_map('intval', array_column($passengers, 'seat_number'));
+
+        try {
+            DB::transaction(function () use ($reservation, $schedule, $passengers, $newNumbers) {
+                // Seats taken by OTHER bookings (this booking's own seats are free to keep or swap)
+                $taken = $schedule->heldSeats()
+                    ->where('reservation_id', '!=', $reservation->reservation_id)
+                    ->whereIn('seat_number', $newNumbers)
+                    ->pluck('seat_number');
+
+                if ($taken->isNotEmpty()) {
+                    throw ValidationException::withMessages([
+                        'passengers' => 'Seat '.$taken->sort()->implode(', ').' was just taken by someone else. Please choose another seat.',
+                    ]);
+                }
+
+                $reservation->seats()->delete();
+                foreach ($passengers as $passenger) {
+                    $reservation->seats()->create([
+                        'schedule_id' => $schedule->schedule_id,
+                        'seat_number' => (int) $passenger['seat_number'],
+                        'passenger_name' => $passenger['passenger_name'],
+                        'is_held' => true,
+                    ]);
+                }
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'passengers' => 'One of your new seats was just taken by someone else. Please choose again.',
+            ]);
+        }
+
+        $newSeats = collect($newNumbers)->sort()->implode(', ');
+        ActivityLogger::log('reservation.seats_changed', "{$actor->name} changed seats on {$reservation->booking_code} from {$oldSeats} to {$newSeats}", $reservation, $actor);
+
+        return $reservation->load('seats');
+    }
+
+    /** Trip day: staff confirm the approved passengers got on the bus. Seats stay taken. */
+    public function markBoarded(Reservation $reservation, User $staff): Reservation
+    {
+        $this->ensureStatus($reservation, ['approved'], 'Only approved reservations can be marked as boarded.');
+
+        $reservation->loadMissing('schedule');
+        if ($reservation->schedule->departure_date->isAfter(today())) {
+            throw ValidationException::withMessages([
+                'status' => 'Passengers can be marked as boarded only on the day of the trip.',
+            ]);
+        }
+
+        $reservation->update(['status' => 'boarded', 'boarded_at' => now()]);
+
+        ActivityLogger::log('reservation.boarded', "{$staff->name} marked {$reservation->booking_code} as boarded", $reservation, $staff);
+
+        return $reservation;
+    }
+
     public function cancel(Reservation $reservation, User $actor): Reservation
     {
         $this->ensureStatus($reservation, ['pending', 'approved'], 'This reservation can no longer be canceled.');

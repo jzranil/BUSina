@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Manila'), // Philippine time for trip dates, bookings and boarding
 
     /*
     |--------------------------------------------------------------------------

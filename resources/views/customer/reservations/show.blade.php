@@ -1,12 +1,13 @@
 <x-site-layout :title="$reservation->booking_code">
     @php
         $trip = $reservation->schedule;
-        $justBooked = session('success') && $reservation->isPending() && $reservation->created_at->gt(now()->subMinutes(5));
+        $justBooked = session('booked') && $reservation->isPending(); // success screen only right after a new booking
         $messages = [
             'pending' => ['bg-amber-50 text-amber-800 border-amber-200', 'clock', 'Waiting for approval', 'A BUSina staff member will review your booking soon. Your seats are held for you in the meantime.'],
             'approved' => ['bg-emerald-50 text-emerald-800 border-emerald-200', 'check-circle', 'Your trip is confirmed', 'Show this booking code at the terminal before boarding.'],
             'rejected' => ['bg-red-50 text-red-800 border-red-200', 'x-circle', 'This booking was not approved', 'Your seats were released. You are welcome to book again.'],
             'canceled' => ['bg-slate-50 text-slate-700 border-slate-200', 'x-circle', 'This booking was canceled', 'The seats were released.'],
+            'boarded' => ['bg-indigo-50 text-indigo-800 border-indigo-200', 'check-circle', 'You have boarded', 'Have a safe trip! This booking is complete.'],
         ];
         [$tone, $icon, $heading, $text] = $messages[$reservation->status];
     @endphp
@@ -90,7 +91,12 @@
             @else
                 <span></span>
             @endcan
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
+                @can('changeSeats', $reservation)
+                    <a href="{{ route('customer.reservations.seats.edit', $reservation) }}" class="btn-secondary">
+                        <x-icon name="swap" class="h-4 w-4" /> Change seats
+                    </a>
+                @endcan
                 <button type="button" onclick="window.print()" class="btn-secondary">Print</button>
                 <a href="{{ route('trips.index') }}" class="btn-primary">Book another trip</a>
             </div>
