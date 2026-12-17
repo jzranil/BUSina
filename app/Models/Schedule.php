@@ -42,8 +42,7 @@ class Schedule extends Model
 
     public function bus(): BelongsTo
     {
-        // withTrashed(): past trips still show their bus after the bus is archived
-        return $this->belongsTo(Bus::class, 'bus_id', 'bus_id')->withTrashed();
+        return $this->belongsTo(Bus::class, 'bus_id', 'bus_id');
     }
 
     public function route(): BelongsTo
@@ -66,7 +65,7 @@ class Schedule extends Model
     public function scopeBookable(Builder $query): void
     {
         $query->where('status', 'scheduled')
-            ->whereHas('bus', fn (Builder $bus) => $bus->where('status', 'active')->whereNull('buses.deleted_at'))
+            ->whereHas('bus', fn (Builder $bus) => $bus->where('status', 'active'))
             ->where(function (Builder $q) {
                 $q->whereDate('departure_date', '>', today())
                     ->orWhere(fn (Builder $q) => $q
@@ -89,7 +88,6 @@ class Schedule extends Model
     {
         return $this->status === 'scheduled'
             && $this->bus->status === 'active'
-            && ! $this->bus->trashed()
             && $this->departsAt()->isFuture();
     }
 
