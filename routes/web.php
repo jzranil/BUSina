@@ -53,6 +53,7 @@ Route::middleware([
     Route::middleware('role:admin,employee')->prefix('portal')->name('portal.')->group(function () {
         Route::get('/', Portal\DashboardController::class)->name('dashboard');
 
+        Route::patch('buses/{id}/restore', [Portal\BusController::class, 'restore'])->whereNumber('id')->name('buses.restore');
         Route::resource('buses', Portal\BusController::class);
         Route::resource('routes', Portal\BusRouteController::class)->parameters(['routes' => 'busRoute']);
         Route::resource('schedules', Portal\ScheduleController::class);

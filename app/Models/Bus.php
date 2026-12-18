@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bus extends Model
 {
     use HasFactory;
+    use SoftDeletes; // delete() archives the bus (sets deleted_at); restore() brings it back
 
     protected $primaryKey = 'bus_id';
 
