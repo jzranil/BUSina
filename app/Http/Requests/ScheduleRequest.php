@@ -20,7 +20,7 @@ class ScheduleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bus_id' => ['required', 'integer', Rule::exists('buses', 'bus_id')->where('status', 'active')],
+            'bus_id' => ['required', 'integer', Rule::exists('buses', 'bus_id')->where('status', 'active')->whereNull('deleted_at')],
             'route_id' => ['required', 'integer', Rule::exists('routes', 'route_id')->where('is_active', true)],
             'departure_date' => ['required', 'date_format:Y-m-d'],
             'departure_time' => ['required', 'date_format:H:i'],

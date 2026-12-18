@@ -53,14 +53,14 @@ class PortalManagementTest extends TestCase
             ->assertSessionHasErrors(['bus_number', 'plate_number', 'seating_capacity', 'bus_type']);
     }
 
-    public function test_a_bus_with_trips_cannot_be_deleted(): void
+    public function test_a_bus_with_upcoming_trips_cannot_be_deleted(): void
     {
         $schedule = Schedule::factory()->create();
 
         $this->actingAs($this->employee)->delete("/portal/buses/{$schedule->bus_id}")
             ->assertSessionHas('error');
 
-        $this->assertDatabaseHas('buses', ['bus_id' => $schedule->bus_id]);
+        $this->assertNotSoftDeleted('buses', ['bus_id' => $schedule->bus_id]);
     }
 
     public function test_route_destination_must_differ_and_be_unique(): void
