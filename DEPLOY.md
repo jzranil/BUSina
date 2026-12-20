@@ -99,6 +99,12 @@ The seeded trips run for about a week from the day the SQL file was made. Add mo
 3. In `.env` set `MAIL_MAILER=brevo`, `BREVO_API_KEY=<the key>` and `MAIL_FROM_ADDRESS=<the verified sender>`,
    then upload `.env` again. If an email fails, `storage/logs/laravel.log` shows Brevo's reason.
 
+**Use a personal address (like Gmail) as the sender, not a school or company one.** Many school and company
+domains (for example `ust.edu.ph`) have a strict DMARC policy, so email "from" them sent through Brevo's servers
+is quarantined and never arrives, even though Brevo accepts it and the log shows no error. The Brevo account
+itself can still be signed in with any address; only the verified sender in `MAIL_FROM_ADDRESS` matters.
+A new sender is only usable after you enter the code Brevo emails to it, and the first emails may land in Spam.
+
 ## Troubleshooting
 
 | Problem | Fix |
