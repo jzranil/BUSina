@@ -1,4 +1,3 @@
-{{-- Admin reports for trips departing in the chosen date range. Print with the browser to save as PDF. --}}
 <x-app-layout title="Reports">
     @php $query = ['from' => $from->toDateString(), 'to' => $to->toDateString()]; @endphp
 
@@ -17,7 +16,6 @@
         </div>
     </x-page-header>
 
-    {{-- Date range --}}
     <form method="GET" class="card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-end print:hidden" novalidate>
         <div>
             <label for="r_from" class="form-label">From</label>
@@ -36,7 +34,6 @@
         </div>
     </form>
 
-    {{-- Summary --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <x-stat-card label="Revenue" :value="'₱'.number_format($summary['revenue'], 2)" icon="cash" tone="emerald" />
         <x-stat-card label="Bookings" :value="$summary['bookings']" icon="ticket" tone="brand" />
@@ -46,7 +43,6 @@
     </div>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
-        {{-- By route --}}
         <div class="card overflow-hidden xl:col-span-2">
             <h2 class="border-b border-slate-100 px-5 py-4 font-semibold text-slate-900">By route</h2>
             @if ($byRoute->isEmpty())
@@ -90,7 +86,6 @@
             @endif
         </div>
 
-        {{-- By status --}}
         <div class="card p-5">
             <h2 class="font-semibold text-slate-900">Bookings by status</h2>
             <ul class="mt-4 space-y-3">

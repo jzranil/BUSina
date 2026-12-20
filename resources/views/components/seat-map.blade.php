@@ -1,11 +1,5 @@
-{{--
-    2+2 bus seat map with an aisle, driver marker and back bench.
-    Read-only (staff):   <x-seat-map :capacity="45" :taken="[3, 4]" />
-    Interactive (book):  <x-seat-map :capacity="45" :taken="[3, 4]" interactive />   inside an x-data="seatPicker(...)" element
---}}
 @props(['capacity', 'taken' => [], 'interactive' => false])
 @php
-    // Rows of 2 + aisle + 2; the last row (up to 5 seats) is a bench across the back.
     $rows = [];
     $seat = 1;
     $remaining = (int) $capacity;
@@ -39,7 +33,6 @@
 
 <div {{ $attributes->merge(['class' => 'inline-block']) }}>
     <div class="rounded-[2rem] border-2 border-slate-300 bg-slate-50 p-4 sm:p-5">
-        {{-- Front of the bus: driver on the left, door on the right --}}
         <div class="mb-4 flex items-center justify-between border-b-2 border-dashed border-slate-300 pb-3">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-white sm:h-11 sm:w-11" title="Driver">
                 <x-steering-wheel class="h-6 w-6" />
@@ -64,7 +57,6 @@
         </div>
     </div>
 
-    {{-- Legend --}}
     <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
         <span class="flex items-center gap-1.5"><span class="h-4 w-4 rounded bg-white ring-1 ring-slate-300"></span> Available</span>
         @if ($interactive)

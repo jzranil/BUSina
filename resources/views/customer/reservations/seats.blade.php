@@ -1,11 +1,9 @@
-{{-- Customer: move a pending booking to other seats. Same number of passengers, so the fare does not change. --}}
 <x-site-layout title="Change Seats">
     @php
         $trip = $reservation->schedule;
         $count = $reservation->passenger_count;
         $current = $reservation->seats->sortBy('seat_number')
             ->map(fn ($s) => ['seat_number' => (int) $s->seat_number, 'passenger_name' => $s->passenger_name])->values();
-        // After a failed submit, show what the customer had picked instead of the saved seats
         $initial = collect(old('passengers', $current->all()))
             ->map(fn ($p) => ['seat_number' => (int) ($p['seat_number'] ?? 0), 'passenger_name' => (string) ($p['passenger_name'] ?? '')])
             ->filter(fn ($p) => $p['seat_number'] > 0)->values();

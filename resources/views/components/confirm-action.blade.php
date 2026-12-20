@@ -1,13 +1,3 @@
-{{--
-    A button that asks "Are you sure?" in a dialog before submitting.
-
-    <x-confirm-action :action="route('portal.buses.destroy', $bus)" method="DELETE"
-        title="Delete bus?" message="This cannot be undone." confirm="Delete">
-        <x-icon name="trash" class="h-4 w-4" /> Delete
-    </x-confirm-action>
-
-    :remarks="true" adds an optional remarks box (used when rejecting reservations).
---}}
 @props([
     'action',
     'method' => 'POST',

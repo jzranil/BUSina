@@ -1,7 +1,7 @@
 <x-site-layout :title="$reservation->booking_code">
     @php
         $trip = $reservation->schedule;
-        $justBooked = session('booked') && $reservation->isPending(); // success screen only right after a new booking
+        $justBooked = session('booked') && $reservation->isPending();
         $messages = [
             'pending' => ['bg-amber-50 text-amber-800 border-amber-200', 'clock', 'Waiting for approval', 'A BUSina staff member will review your booking soon. Your seats are held for you in the meantime.'],
             'approved' => ['bg-emerald-50 text-emerald-800 border-emerald-200', 'check-circle', 'Your trip is confirmed', 'Show this booking code at the terminal before boarding.'],
@@ -16,7 +16,6 @@
         <a href="{{ route('customer.reservations.index') }}" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">← My reservations</a>
 
         @if ($justBooked)
-            {{-- Success screen right after booking --}}
             <div class="card mb-6 p-8 text-center">
                 <span class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <x-icon name="check" class="h-9 w-9" />
@@ -40,7 +39,6 @@
             </div>
         @endif
 
-        {{-- Ticket --}}
         <div class="card overflow-hidden">
             <div class="flex items-center justify-between bg-gradient-to-r from-brand-600 to-brand-700 px-6 py-4 text-white">
                 <x-logo light size="sm" />

@@ -9,12 +9,6 @@ use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\MessageConverter;
 
-/**
- * Sends mail through Brevo's HTTPS API (https://api.brevo.com/v3/smtp/email).
- *
- * Useful on hosts that block outgoing SMTP ports, since it only needs HTTPS.
- * Enable with MAIL_MAILER=brevo and BREVO_API_KEY in the environment.
- */
 class BrevoTransport extends AbstractTransport
 {
     public const ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
@@ -40,7 +34,6 @@ class BrevoTransport extends AbstractTransport
             'bcc' => array_map($this->address(...), $email->getBcc()),
             'replyTo' => ($replyTo = $email->getReplyTo()[0] ?? null) ? $this->address($replyTo) : null,
             'subject' => $email->getSubject(),
-            // Brevo takes one body type per request: HTML when there is one, otherwise plain text
             'htmlContent' => $email->getHtmlBody(),
             'textContent' => $email->getHtmlBody() ? null : $email->getTextBody(),
         ]);
@@ -63,7 +56,6 @@ class BrevoTransport extends AbstractTransport
         }
     }
 
-    /** @return array{email: string, name?: string} */
     private function address(Address $address): array
     {
         return array_filter(['email' => $address->getAddress(), 'name' => $address->getName()]);

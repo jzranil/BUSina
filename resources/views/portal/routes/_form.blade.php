@@ -1,4 +1,3 @@
-{{-- Shared add/edit form. $busRoute is null when adding. --}}
 @csrf
 <div class="grid gap-5 sm:grid-cols-2">
     <x-form.input name="route_name" label="Route name" :value="$busRoute?->route_name" required placeholder="Manila - Baguio" class="sm:col-span-2" maxlength="100" />

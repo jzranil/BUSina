@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users', 'user_id')->nullOnDelete();
-            $table->string('action', 50);       // e.g. reservation.approved, bus.created
-            $table->nullableMorphs('subject');  // the record the action was done to
+            $table->string('action', 50);
+            $table->nullableMorphs('subject');
             $table->string('description');
             $table->timestamps();
 

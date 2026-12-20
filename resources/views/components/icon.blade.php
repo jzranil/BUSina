@@ -1,4 +1,3 @@
-{{-- Outline icons (Heroicons style). Usage: <x-icon name="bus" class="h-5 w-5" /> --}}
 @props(['name'])
 @php
 $paths = [

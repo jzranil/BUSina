@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // A bus is only the vehicle. Where and when it travels lives in routes and schedules.
         Schema::create('buses', function (Blueprint $table) {
             $table->id('bus_id');
             $table->string('bus_number')->unique();

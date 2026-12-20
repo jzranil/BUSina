@@ -17,7 +17,6 @@
         </a>
         <x-flash />
 
-        {{-- Trip summary --}}
         <div class="card mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-xl font-bold text-slate-900">{{ $schedule->route->departure_location }} → {{ $schedule->route->destination }}</p>
@@ -34,14 +33,12 @@
         </div>
 
         <div class="grid gap-6 lg:grid-cols-[auto_1fr]">
-            {{-- Seat map --}}
             <div class="card flex flex-col items-center p-5 sm:p-6">
                 <h2 class="mb-4 self-start text-lg font-semibold text-slate-900">Choose your seats</h2>
                 <x-seat-map :capacity="$schedule->bus->seating_capacity" :taken="$takenSeats" interactive />
                 <p x-show="notice" x-text="notice" x-cloak class="mt-4 max-w-xs rounded-lg bg-amber-50 px-3 py-2 text-center text-sm text-amber-800"></p>
             </div>
 
-            {{-- Booking form --}}
             <div class="card p-5 sm:p-6">
                 @guest
                     <h2 class="text-lg font-semibold text-slate-900">Log in to book</h2>

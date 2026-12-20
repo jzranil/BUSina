@@ -1,5 +1,3 @@
-{{-- BUSina logo (from the mockup): white steering wheel on a pink badge + "BUS" (maroon) "ina" (pink).
-     Use :light="true" on dark backgrounds. --}}
 @props(['light' => false, 'size' => 'md', 'wordmark' => true])
 @php
     $badge = ['sm' => 'h-8 w-8 rounded-lg', 'md' => 'h-11 w-11 rounded-xl', 'lg' => 'h-14 w-14 rounded-2xl'][$size];

@@ -22,7 +22,7 @@
                         <th>Bus Type</th>
                     </tr>
                 </thead>
-               
+
                 <tbody>
                     @foreach ($amlv_bus as $bus)
                         <tr>

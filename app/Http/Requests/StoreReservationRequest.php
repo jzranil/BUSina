@@ -5,11 +5,6 @@ namespace App\Http\Requests;
 use App\Services\ReservationService;
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Expected input:
- *   contact_name, contact_number,
- *   passengers[0][seat_number], passengers[0][passenger_name], passengers[1][...] ...
- */
 class StoreReservationRequest extends FormRequest
 {
     public function authorize(): bool
@@ -19,7 +14,6 @@ class StoreReservationRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Accept "0917 123 4567" or "0917-123-4567"
         $this->merge([
             'contact_number' => preg_replace('/[\s-]/', '', (string) $this->contact_number),
         ]);

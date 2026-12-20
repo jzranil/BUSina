@@ -10,11 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     *
-     * Demo accounts (one per role) are listed in README.md under "Demo accounts".
-     */
     public function run(): void
     {
         User::factory()->admin()->create([

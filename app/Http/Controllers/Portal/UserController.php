@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 
-/** Admin only: manage accounts and roles. */
 class UserController extends Controller
 {
     public function index(Request $request)
@@ -37,8 +36,8 @@ class UserController extends Controller
         $data = $request->validated();
 
         $user = new User(['name' => $data['name'], 'email' => $data['email'], 'contact_number' => $data['contact_number'] ?? null, 'password' => $data['password']]);
-        $user->role = $data['role']; // role is not mass-assignable on purpose
-        $user->email_verified_at = now(); // accounts made by an admin skip email verification
+        $user->role = $data['role'];
+        $user->email_verified_at = now();
         $user->save();
 
         ActivityLogger::log('user.created', "Created {$user->role} account {$user->email}", $user);
@@ -78,7 +77,7 @@ class UserController extends Controller
         }
 
         $email = $user->email;
-        $user->delete(); // their reservations stay, with user_id set to NULL
+        $user->delete();
         ActivityLogger::log('user.deleted', "Deleted account {$email}");
 
         return redirect()->route('portal.users.index')->with('success', "Account {$email} was deleted.");

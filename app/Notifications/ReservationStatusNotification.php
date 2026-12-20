@@ -7,12 +7,6 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\HtmlString;
 
-/**
- * Email to the customer whenever their reservation changes.
- *
- * Events: submitted, approved, rejected, canceled, seats_changed.
- * For "canceled", $canceledByStaff says whether the customer or BUSina staff canceled it.
- */
 class ReservationStatusNotification extends Notification
 {
     public const EVENTS = ['submitted', 'approved', 'rejected', 'canceled', 'seats_changed'];
@@ -23,7 +17,6 @@ class ReservationStatusNotification extends Notification
         public bool $canceledByStaff = false,
     ) {}
 
-    /** @return array<int, string> */
     public function via(object $notifiable): array
     {
         return ['mail'];
@@ -54,7 +47,6 @@ class ReservationStatusNotification extends Notification
                 ->line("Your seats on reservation **{$code}** were changed. It is still **pending approval**."),
         };
 
-        // Line breaks are written as <br> because MailMessage joins plain new lines into one line
         $details = [
             'Route' => $schedule->route->route_name,
             'Departure' => $schedule->departsAt()->format('D, M j, Y g:i A'),

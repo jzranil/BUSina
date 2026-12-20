@@ -9,7 +9,6 @@ use App\Support\ReservationMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/** Staff side: review every customer's reservations. */
 class ReservationController extends Controller
 {
     public function __construct(private ReservationService $reservations) {}
@@ -27,7 +26,6 @@ class ReservationController extends Controller
                     ->orWhere('contact_name', 'like', $term)
                     ->orWhere('contact_number', 'like', $term));
             })
-            // Pending first (oldest first, so nobody waits too long), then everything else newest first
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->orderByRaw("CASE WHEN status = 'pending' THEN created_at END ASC")
             ->latest()

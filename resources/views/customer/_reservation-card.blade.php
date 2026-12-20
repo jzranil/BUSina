@@ -1,4 +1,3 @@
-{{-- One reservation as a ticket-style card. Needs $reservation (with schedule.route, schedule.bus, seats). --}}
 @php $trip = $reservation->schedule; @endphp
 <a href="{{ route('customer.reservations.show', $reservation) }}"
    class="card group flex flex-col overflow-hidden transition hover:border-brand-300 hover:shadow-md sm:flex-row">

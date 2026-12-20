@@ -10,7 +10,6 @@ class DeploySetupTest extends TestCase
 {
     public function test_requests_through_the_https_proxy_get_https_urls(): void
     {
-        // A host's HTTPS proxy forwards the original scheme in X-Forwarded-Proto
         $this->get('/login', ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'busina.example.app'])
             ->assertOk()
             ->assertSee('https://busina.example.app/login', false);

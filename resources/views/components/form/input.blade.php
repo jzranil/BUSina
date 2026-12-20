@@ -1,10 +1,6 @@
-{{--
-    Label + input + server-side error, with old() input kept after a failed submit.
-    <x-form.input name="bus_number" label="Bus number" :value="$bus->bus_number ?? null" required />
---}}
 @props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'required' => false, 'hint' => null])
 @php
-    $key = preg_replace('/\[(.*?)\]/', '.$1', $name);           // passengers[0][name] -> passengers.0.name
+    $key = preg_replace('/\[(.*?)\]/', '.$1', $name);
     $id = $attributes->get('id', 'f_'.str_replace('.', '_', $key));
     $hasError = $errors->has($key);
 @endphp

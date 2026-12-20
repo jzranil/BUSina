@@ -12,7 +12,6 @@ use App\Support\ReservationMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/** Customer side: "My Reservations". */
 class ReservationController extends Controller
 {
     public function __construct(private ReservationService $reservations) {}
@@ -59,7 +58,6 @@ class ReservationController extends Controller
         return view('customer.reservations.show', compact('reservation'));
     }
 
-    /** Seat map for moving a pending booking to other seats. */
     public function editSeats(Reservation $reservation)
     {
         Gate::authorize('changeSeats', $reservation);
@@ -69,7 +67,6 @@ class ReservationController extends Controller
 
         return view('customer.reservations.seats', [
             'reservation' => $reservation,
-            // Seats held by other bookings; this booking's own seats show as selected, not occupied
             'takenSeats' => array_values(array_diff($reservation->schedule->takenSeatNumbers(), $ownSeats)),
         ]);
     }

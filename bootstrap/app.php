@@ -13,8 +13,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Many hosts put a proxy in front of the app that handles HTTPS.
-        // Trusting it lets Laravel see the real https:// URL and the visitor's IP.
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
@@ -22,5 +20,4 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
     })->create();

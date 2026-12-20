@@ -1,4 +1,3 @@
-{{-- Trip search widget (home page and Schedules page). Needs $origins, $destinations, optional $filters. --}}
 @php
     $filters = $filters ?? [];
     $date = $filters['date'] ?? ($defaultDate ?? '');

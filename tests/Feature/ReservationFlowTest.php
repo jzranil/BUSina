@@ -20,7 +20,7 @@ class ReservationFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->trip = Schedule::factory()->create(); // 45-seat bus, fare 750
+        $this->trip = Schedule::factory()->create();
         $this->customer = User::factory()->customer()->create();
     }
 
@@ -59,7 +59,6 @@ class ReservationFlowTest extends TestCase
         $this->book($this->customer, [20]);
         $reservation = Reservation::firstOrFail();
 
-        // Simulates two requests racing past the application check at the same moment
         $this->expectException(UniqueConstraintViolationException::class);
         $reservation->seats()->create([
             'schedule_id' => $this->trip->schedule_id,
@@ -105,7 +104,6 @@ class ReservationFlowTest extends TestCase
         $this->assertSame('rejected', $second->fresh()->status);
         $this->assertSame([1], $this->trip->takenSeatNumbers(), 'Rejected seat 2 should be free again');
 
-        // an approved reservation cannot be approved again
         $this->actingAs($staff)->patch("/portal/reservations/{$first->reservation_id}/approve")->assertSessionHasErrors('status');
     }
 

@@ -7,10 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * One booking by a customer for one trip, covering one or more seats.
- * Create, approve, reject and cancel through App\Services\ReservationService.
- */
 class Reservation extends Model
 {
     use HasFactory;
@@ -70,13 +66,11 @@ class Reservation extends Model
         return $this->hasMany(ReservationSeat::class, 'reservation_id', 'reservation_id');
     }
 
-    /** Pending or approved: the seats are still held. */
     public function isActive(): bool
     {
         return in_array($this->status, ['pending', 'approved'], true);
     }
 
-    /** Approved, and the trip day has come: staff can mark the passengers as boarded. */
     public function canBeBoarded(): bool
     {
         return $this->status === 'approved'

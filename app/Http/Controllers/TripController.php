@@ -7,10 +7,8 @@ use App\Models\Schedule;
 use App\Services\ReservationService;
 use Illuminate\Http\Request;
 
-/** Public: search trips and view a trip's seat map. Booking itself requires a customer login. */
 class TripController extends Controller
 {
-    /** Landing page: hero with trip search, popular routes. */
     public function home()
     {
         return view('welcome', [
@@ -43,7 +41,6 @@ class TripController extends Controller
                     ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('destination', $to));
             })
             ->when($filters['date'] ?? null, fn ($q, $date) => $q->whereDate('departure_date', $date))
-            // Only trips with enough free seats for the whole group
             ->whereRaw(
                 '(select seating_capacity from buses where buses.bus_id = schedules.bus_id)
                  - (select count(*) from reservation_seats where reservation_seats.schedule_id = schedules.schedule_id and is_held = 1) >= ?',
@@ -71,7 +68,6 @@ class TripController extends Controller
         return BusRoute::active()->orderBy('destination')->distinct()->pluck('destination');
     }
 
-    /** Public list of active routes with fare and travel time. */
     public function routes()
     {
         $routes = BusRoute::active()
@@ -88,7 +84,6 @@ class TripController extends Controller
 
         abort_unless($schedule->isBookable(), 404, 'This trip is no longer open for booking.');
 
-        // A guest who logs in from this page comes back here afterwards
         if (! $request->user()) {
             $request->session()->put('url.intended', $request->fullUrl());
         }

@@ -4,12 +4,8 @@ namespace Database\Factories;
 
 use App\Models\Bus;
 use App\Models\BusRoute;
-use App\Models\Schedule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends Factory<Schedule>
- */
 class ScheduleFactory extends Factory
 {
     public function definition(): array

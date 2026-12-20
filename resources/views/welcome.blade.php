@@ -1,5 +1,4 @@
 <x-site-layout>
-    {{-- Hero --}}
     <section class="bg-ink">
         <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-28 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:px-8 lg:pb-32">
             <div>
@@ -26,14 +25,12 @@
         </div>
     </section>
 
-    {{-- Search card overlapping the hero --}}
     <section class="relative z-10 mx-auto -mt-16 max-w-5xl px-4 sm:px-6 lg:px-8">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-5">
             @include('trips._search', ['defaultDate' => today()->toDateString()])
         </div>
     </section>
 
-    {{-- Popular routes --}}
     <section class="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8">
         <h2 class="text-2xl font-bold text-slate-900">Popular routes</h2>
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,7 +51,6 @@
         </div>
     </section>
 
-    {{-- How it works --}}
     <section class="bg-blush py-12 sm:py-14">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 class="text-center text-2xl font-bold text-slate-900">How it works</h2>
@@ -76,7 +72,6 @@
         </div>
     </section>
 
-    {{-- Highlights --}}
     <section class="bg-[#f8f5f6] py-10">
         <div class="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
             @foreach (['Live seat maps', 'Verified drivers & buses', 'Easy cancellation'] as $point)

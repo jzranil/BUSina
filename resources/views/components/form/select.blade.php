@@ -1,7 +1,3 @@
-{{--
-    <x-form.select name="bus_type" label="Bus type" :options="$types" :value="$bus->bus_type ?? null" placeholder="Choose a type" required />
-    $options is [value => label].
---}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'required' => false, 'placeholder' => null])
 @php
     $key = preg_replace('/\[(.*?)\]/', '.$1', $name);

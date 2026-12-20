@@ -11,20 +11,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * All reservation state changes go through here, so seat holding,
- * fares and activity logs stay consistent everywhere.
- *
- * Status flow:  pending → approved | rejected,   pending/approved → canceled
- * Rejecting or canceling releases the seats so others can book them.
- */
 class ReservationService
 {
     public const MAX_SEATS_PER_BOOKING = 10;
 
-    /**
-     * @param  array<int, array{seat_number:int, passenger_name:string}>  $passengers
-     */
     public function create(User $customer, Schedule $schedule, array $passengers, string $contactName, string $contactNumber): Reservation
     {
         $schedule->loadMissing('bus', 'route');
@@ -77,7 +67,6 @@ class ReservationService
                 return $reservation;
             });
         } catch (UniqueConstraintViolationException) {
-            // Two customers submitted the same seat at the same moment; the database index caught it.
             throw ValidationException::withMessages([
                 'passengers' => 'One of your seats was just taken by someone else. Please choose again.',
             ]);
@@ -118,12 +107,6 @@ class ReservationService
         return $reservation;
     }
 
-    /**
-     * Customer moves a pending booking to other seats (same number of passengers, so the fare is unchanged).
-     * Runs in one transaction: if any new seat was just taken, nothing changes.
-     *
-     * @param  array<int, array{seat_number:int, passenger_name:string}>  $passengers
-     */
     public function changeSeats(Reservation $reservation, User $actor, array $passengers): Reservation
     {
         $this->ensureStatus($reservation, ['pending'], 'Seats can only be changed while the reservation is pending approval.');
@@ -143,7 +126,6 @@ class ReservationService
 
         try {
             DB::transaction(function () use ($reservation, $schedule, $passengers, $newNumbers) {
-                // Seats taken by OTHER bookings (this booking's own seats are free to keep or swap)
                 $taken = $schedule->heldSeats()
                     ->where('reservation_id', '!=', $reservation->reservation_id)
                     ->whereIn('seat_number', $newNumbers)
@@ -177,7 +159,6 @@ class ReservationService
         return $reservation->load('seats');
     }
 
-    /** Trip day: staff confirm the approved passengers got on the bus. Seats stay taken. */
     public function markBoarded(Reservation $reservation, User $staff): Reservation
     {
         $this->ensureStatus($reservation, ['approved'], 'Only approved reservations can be marked as boarded.');
@@ -222,7 +203,6 @@ class ReservationService
         }
     }
 
-    /** e.g. BSN-7K2Q9X */
     private function newBookingCode(): string
     {
         do {
