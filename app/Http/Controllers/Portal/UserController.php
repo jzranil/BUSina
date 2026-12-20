@@ -38,6 +38,7 @@ class UserController extends Controller
 
         $user = new User(['name' => $data['name'], 'email' => $data['email'], 'contact_number' => $data['contact_number'] ?? null, 'password' => $data['password']]);
         $user->role = $data['role']; // role is not mass-assignable on purpose
+        $user->email_verified_at = now(); // accounts made by an admin skip email verification
         $user->save();
 
         ActivityLogger::log('user.created', "Created {$user->role} account {$user->email}", $user);

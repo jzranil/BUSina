@@ -52,6 +52,10 @@ Booking rules (seat holding, approve / reject / cancel, change seats, boarding) 
 - **Reports (admin):** `/portal/reports` shows revenue, seats sold and occupancy by route for a date range,
   with CSV downloads and a print view (Print / Save PDF).
 - **Profile:** customers keep their contact number up to date on the Profile page; it prefills the booking form.
+- **Emails:** customers get an email when they book, when a booking is approved, rejected or canceled, and when they change seats
+  (`app/Notifications/ReservationStatusNotification.php`, sent from the controllers through `App\Support\ReservationMailer`
+  after the page has loaded, so seeding never sends mail). New sign-ups must verify their email before booking;
+  accounts made by an admin are already verified. Email colors are in `resources/views/vendor/mail/html/themes/default.css`.
 - **Time zone:** the app runs on Philippine time (`APP_TIMEZONE=Asia/Manila`), which decides "today" for bookings and boarding.
 Run `php artisan route:list --except-vendor` to see every route and its view.
 
@@ -70,6 +74,25 @@ Blade + Tailwind CSS (Jetstream / Livewire, Alpine.js for the seat map and menus
 
 New sign-ups through `/register` always get the `customer` role. The `role` column
 is not mass-assignable, so it can only be changed in code (e.g. by an admin screen).
+
+## Email setup (Gmail)
+
+By default `MAIL_MAILER=log`, so emails are written to `storage/logs/laravel.log` instead of being sent.
+To send real emails through Gmail:
+
+1. Turn on 2-Step Verification on the Gmail account, then create an App Password at https://myaccount.google.com/apppasswords.
+2. In `.env` set:
+   ```
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=yourgroup@gmail.com
+   MAIL_PASSWORD=the16charapppassword
+   MAIL_FROM_ADDRESS=yourgroup@gmail.com
+   ```
+3. Run `php artisan config:clear`.
+
+Never commit `.env`; the app password gives access to send mail as that account.
 
 ## Tests
 

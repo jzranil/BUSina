@@ -8,6 +8,7 @@ use App\Http\Requests\StoreReservationRequest;
 use App\Models\Reservation;
 use App\Models\Schedule;
 use App\Services\ReservationService;
+use App\Support\ReservationMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -42,6 +43,7 @@ class ReservationController extends Controller
             $data['contact_name'],
             $data['contact_number'],
         );
+        ReservationMailer::send($reservation, 'submitted');
 
         return redirect()
             ->route('customer.reservations.show', $reservation)
@@ -75,6 +77,7 @@ class ReservationController extends Controller
     public function updateSeats(ChangeSeatsRequest $request, Reservation $reservation)
     {
         $this->reservations->changeSeats($reservation, $request->user(), $request->validated('passengers'));
+        ReservationMailer::send($reservation, 'seats_changed');
 
         return redirect()
             ->route('customer.reservations.show', $reservation)
@@ -85,6 +88,7 @@ class ReservationController extends Controller
     {
         Gate::authorize('cancel', $reservation);
         $this->reservations->cancel($reservation, $request->user());
+        ReservationMailer::send($reservation, 'canceled');
 
         return back()->with('success', "Reservation {$reservation->booking_code} was canceled.");
     }
