@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\BusController;
 use App\Http\Controllers\Customer;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\TripController;
@@ -8,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TripController::class, 'home'])->name('home');
-
-Route::get('/bus', [BusController::class, 'display']);
 
 Route::get('/routes', [TripController::class, 'routes'])->name('routes.list');
 Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
