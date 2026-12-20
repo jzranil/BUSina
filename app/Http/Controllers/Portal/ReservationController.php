@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Services\ReservationService;
+use App\Support\ReservationMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -50,6 +51,7 @@ class ReservationController extends Controller
     {
         Gate::authorize('review', $reservation);
         $this->reservations->approve($reservation, $request->user());
+        ReservationMailer::send($reservation, 'approved');
 
         return back()->with('success', "Reservation {$reservation->booking_code} was approved.");
     }
@@ -59,6 +61,7 @@ class ReservationController extends Controller
         Gate::authorize('review', $reservation);
         $data = $request->validate(['remarks' => ['nullable', 'string', 'max:255']]);
         $this->reservations->reject($reservation, $request->user(), $data['remarks'] ?? null);
+        ReservationMailer::send($reservation, 'rejected');
 
         return back()->with('success', "Reservation {$reservation->booking_code} was rejected and its seats were released.");
     }
@@ -75,6 +78,7 @@ class ReservationController extends Controller
     {
         Gate::authorize('cancel', $reservation);
         $this->reservations->cancel($reservation, $request->user());
+        ReservationMailer::send($reservation, 'canceled', canceledByStaff: true);
 
         return back()->with('success', "Reservation {$reservation->booking_code} was canceled and its seats were released.");
     }
