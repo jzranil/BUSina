@@ -10,21 +10,13 @@ use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
-    /**
-     * Validate and update the given user's profile information.
-     *
-     * @param  array<string, mixed>  $input
-     */
     public function update(User $user, array $input): void
     {
-        // Accept "0917 123 4567" or "0917-123-4567"
         $input['contact_number'] = preg_replace('/[\s-]/', '', (string) ($input['contact_number'] ?? '')) ?: null;
 
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
-            // users.user_id is the primary key, so ignore by that column (Jetstream's default used "id")
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->user_id, 'user_id')],
-            // Customers need a mobile number for bookings; staff may leave it blank
             'contact_number' => [$user->isCustomer() ? 'required' : 'nullable', 'regex:/^(09|\+639)\d{9}$/'],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
         ], [
@@ -47,11 +39,6 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         }
     }
 
-    /**
-     * Update the given verified user's profile information.
-     *
-     * @param  array<string, string>  $input
-     */
     protected function updateVerifiedUser(User $user, array $input): void
     {
         $user->forceFill([

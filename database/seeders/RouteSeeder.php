@@ -5,13 +5,11 @@ namespace Database\Seeders;
 use App\Models\BusRoute;
 use Illuminate\Database\Seeder;
 
-/** The routes shown on the home page mockup, plus a return trip. */
 class RouteSeeder extends Seeder
 {
     public function run(): void
     {
         $routes = [
-            // name,                 from,     to,         km,  minutes, fare
             ['Manila – Baguio',     'Manila', 'Baguio',   250, 360, 750],
             ['Manila – Legazpi',    'Manila', 'Legazpi',  520, 660, 1150],
             ['Manila – Batangas',   'Manila', 'Batangas', 110, 150, 280],

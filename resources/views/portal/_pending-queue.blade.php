@@ -1,4 +1,3 @@
-{{-- Approval queue card (dashboard). Needs $pendingQueue. --}}
 <div class="card overflow-hidden">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>

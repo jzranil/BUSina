@@ -1,10 +1,8 @@
 import './bootstrap';
 
-// Alpine comes bundled with Livewire (loaded by @livewireScripts in the layouts).
 document.addEventListener('alpine:init', () => {
     const KEY = 'busina.sidebar.collapsed';
 
-    // Staff portal sidebar: collapsible on desktop (remembered), drawer on mobile.
     window.Alpine.data('sidebar', () => ({
         collapsed: (() => {
             try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
@@ -16,12 +14,11 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    // Customer seat map: pick up to `max` seats, one passenger name per seat.
     window.Alpine.data('seatPicker', ({ max, taken, initial }) => ({
         max,
         taken,
-        passengers: initial, // [{ seat_number, passenger_name }]
-        spareNames: [],      // names from unselected seats, reused for the next seat picked (seat swaps)
+        passengers: initial,
+        spareNames: [],
         notice: '',
         isTaken(seat) { return this.taken.includes(seat); },
         isSelected(seat) { return this.passengers.some((p) => p.seat_number === seat); },

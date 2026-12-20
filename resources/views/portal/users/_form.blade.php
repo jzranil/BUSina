@@ -1,4 +1,3 @@
-{{-- Shared add/edit form. $user is null when adding. --}}
 @csrf
 <div class="grid gap-5 sm:grid-cols-2">
     <x-form.input name="name" label="Full name" :value="$user?->name" required autocomplete="off" />

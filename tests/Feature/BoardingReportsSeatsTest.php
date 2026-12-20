@@ -24,7 +24,7 @@ class BoardingReportsSeatsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->trip = Schedule::factory()->create(); // departs in 3 days, 45-seat bus, fare 750
+        $this->trip = Schedule::factory()->create();
         $this->customer = User::factory()->customer()->create();
         $this->employee = User::factory()->employee()->create();
         $this->service = app(ReservationService::class);
@@ -41,13 +41,11 @@ class BoardingReportsSeatsTest extends TestCase
         );
     }
 
-    // ---- Boarded status -------------------------------------------------------------
-
     public function test_staff_mark_approved_passengers_boarded_on_the_trip_day(): void
     {
         $reservation = $this->book([3, 4]);
         $this->service->approve($reservation, $this->employee);
-        $this->trip->update(['departure_date' => today()->toDateString()]); // trip day
+        $this->trip->update(['departure_date' => today()->toDateString()]);
 
         $this->actingAs($this->employee)->patch("/portal/reservations/{$reservation->reservation_id}/board")
             ->assertSessionHas('success');
@@ -86,14 +84,12 @@ class BoardingReportsSeatsTest extends TestCase
         $this->actingAs($this->customer)->get("/my/reservations/{$reservation->reservation_id}")->assertOk()->assertSee('You have boarded');
     }
 
-    // ---- Reports --------------------------------------------------------------------
-
     public function test_admin_sees_report_totals_for_the_date_range(): void
     {
         $admin = User::factory()->admin()->create();
-        $paid = $this->book([1, 2]);                // 1,500
+        $paid = $this->book([1, 2]);
         $this->service->approve($paid, $this->employee);
-        $this->book([3]);                           // pending: not counted as revenue
+        $this->book([3]);
 
         $range = ['from' => today()->toDateString(), 'to' => today()->addDays(7)->toDateString()];
 
@@ -102,7 +98,6 @@ class BoardingReportsSeatsTest extends TestCase
             ->assertViewHas('summary', fn ($s) => $s['revenue'] === 1500.0 && $s['bookings'] === 2 && $s['passengers'] === 2 && $s['trips'] === 1)
             ->assertSee('₱1,500.00');
 
-        // Outside the range: nothing
         $this->actingAs($admin)->get('/portal/reports?from=2020-01-01&to=2020-01-31')
             ->assertViewHas('summary', fn ($s) => $s['bookings'] === 0);
     }
@@ -135,8 +130,6 @@ class BoardingReportsSeatsTest extends TestCase
         $this->actingAs($admin)->get('/portal/reports?from=2026-12-31&to=2026-12-01')->assertSessionHasErrors('to');
     }
 
-    // ---- Changing seats -------------------------------------------------------------
-
     private function changeSeats(Reservation $reservation, array $seats, ?User $as = null)
     {
         return $this->actingAs($as ?? $this->customer)->put("/my/reservations/{$reservation->reservation_id}/seats", [
@@ -150,7 +143,6 @@ class BoardingReportsSeatsTest extends TestCase
 
         $this->actingAs($this->customer)->get("/my/reservations/{$reservation->reservation_id}/seats")->assertOk();
 
-        // Keep seat 2, swap seat 1 for seat 10
         $this->changeSeats($reservation, [2, 10])
             ->assertRedirect(route('customer.reservations.show', $reservation))
             ->assertSessionHas('success');

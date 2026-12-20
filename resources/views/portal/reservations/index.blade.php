@@ -3,7 +3,6 @@
 
     @php $filtered = request()->hasAny(['q', 'status', 'schedule_id']); @endphp
 
-    {{-- Status tabs --}}
     <div class="mb-4 flex gap-2 overflow-x-auto pb-1">
         @foreach (['' => 'All'] + $statuses as $value => $label)
             @php $active = (string) request('status', '') === (string) $value; @endphp

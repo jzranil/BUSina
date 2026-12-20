@@ -75,7 +75,6 @@
         </button>
     </div>
 
-    {{-- Mobile menu --}}
     <div x-show="open" x-transition x-cloak class="border-t border-slate-200 bg-white px-4 pb-4 pt-2 md:hidden">
         @foreach ($links as $link)
             <a href="{{ $link['href'] }}" class="block rounded-lg px-3 py-2.5 text-base font-medium {{ $link['active'] ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100' }}">{{ $link['label'] }}</a>

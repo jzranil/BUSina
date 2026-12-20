@@ -1,4 +1,3 @@
-{{-- Status pill. Usage: <x-badge :status="$reservation->status">{{ $reservation->statusLabel() }}</x-badge> --}}
 @props(['status' => 'default'])
 @php
 $colors = [

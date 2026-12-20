@@ -1,9 +1,7 @@
-{{-- Shared add/edit form. $schedule is null when adding. Only active buses and routes are listed. --}}
 @csrf
 @php
     $busOptions = $buses->mapWithKeys(fn ($b) => [$b->bus_id => $b->bus_number.' · '.$b->typeLabel().' · '.$b->seating_capacity.' seats'])->all();
     $routeOptions = $routes->mapWithKeys(fn ($r) => [$r->route_id => $r->route_name.' · '.$r->durationLabel().' · ₱'.number_format($r->fare, 0)])->all();
-    // Keep the current bus/route selectable when editing, even if it has since been set inactive
     if ($schedule && ! isset($busOptions[$schedule->bus_id])) {
         $busOptions[$schedule->bus_id] = $schedule->bus->bus_number.' (not active)';
     }

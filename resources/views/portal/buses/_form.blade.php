@@ -1,4 +1,3 @@
-{{-- Shared add/edit form. $bus is null when adding. --}}
 @csrf
 <div class="grid gap-5 sm:grid-cols-2">
     <x-form.input name="bus_number" label="Bus number" :value="$bus?->bus_number" required placeholder="BUS007" maxlength="20" />

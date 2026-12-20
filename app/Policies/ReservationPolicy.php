@@ -5,10 +5,6 @@ namespace App\Policies;
 use App\Models\Reservation;
 use App\Models\User;
 
-/**
- * Customers may only see and cancel their own reservations.
- * Staff (admin, employee) may see all, approve, reject and cancel.
- */
 class ReservationPolicy
 {
     public function view(User $user, Reservation $reservation): bool
@@ -25,7 +21,6 @@ class ReservationPolicy
         return $reservation->isActive() && $reservation->schedule->departsAt()->isFuture();
     }
 
-    /** Only the customer who booked, while the booking is pending and the trip is still open. */
     public function changeSeats(User $user, Reservation $reservation): bool
     {
         return $this->owns($user, $reservation)

@@ -26,14 +26,14 @@ class BusSoftDeleteAndJoinTest extends TestCase
         $bus = Bus::factory()->create(['bus_number' => 'BUS777']);
         $route = BusRoute::factory()->create(['route_name' => 'Manila – Vigan', 'departure_location' => 'Manila', 'destination' => 'Vigan']);
         Schedule::factory()->create(['bus_id' => $bus->bus_id, 'route_id' => $route->route_id]);
-        Schedule::factory()->create(); // another trip that should not match the search
+        Schedule::factory()->create();
 
         $this->actingAs($this->employee)->get('/portal/schedules?q=Vigan')
             ->assertOk()
             ->assertSee('BUS777')
             ->assertViewHas('schedules', fn ($rows) => $rows->total() === 1
-                && $rows->first()->bus_number === 'BUS777'        // column from the JOIN on buses
-                && $rows->first()->route_name === 'Manila – Vigan'); // column from the JOIN on routes
+                && $rows->first()->bus_number === 'BUS777'
+                && $rows->first()->route_name === 'Manila – Vigan');
 
         $this->actingAs($this->employee)->get('/portal/schedules?q=BUS777')
             ->assertViewHas('schedules', fn ($rows) => $rows->total() === 1);
@@ -47,7 +47,6 @@ class BusSoftDeleteAndJoinTest extends TestCase
             ->assertRedirect(route('portal.buses.index'))
             ->assertSessionHas('success');
 
-        // The row is kept; only deleted_at is filled
         $this->assertSoftDeleted('buses', ['bus_id' => $bus->bus_id]);
         $this->assertDatabaseHas('buses', ['bus_id' => $bus->bus_id]);
         $this->actingAs($this->employee)->get('/portal/buses')
@@ -74,7 +73,6 @@ class BusSoftDeleteAndJoinTest extends TestCase
         $this->actingAs($this->employee)->delete("/portal/buses/{$schedule->bus_id}")->assertSessionHas('success');
         $this->assertSoftDeleted('buses', ['bus_id' => $schedule->bus_id]);
 
-        // Past trip still shows its bus, on the trip page and in the joined list
         $this->assertSame($busNumber, $schedule->fresh()->bus->bus_number);
         $this->actingAs($this->employee)->get("/portal/schedules/{$schedule->schedule_id}")->assertOk()->assertSee($busNumber);
         $this->actingAs($this->employee)->get('/portal/schedules')->assertOk()->assertSee($busNumber);
@@ -83,7 +81,7 @@ class BusSoftDeleteAndJoinTest extends TestCase
     public function test_deleted_bus_cannot_be_scheduled_or_booked(): void
     {
         $schedule = Schedule::factory()->create(['departure_date' => today()->addDays(3)->toDateString()]);
-        $schedule->bus->delete(); // e.g. archived directly; its trip must no longer be bookable
+        $schedule->bus->delete();
 
         $this->assertFalse($schedule->fresh()->isBookable());
         $this->assertFalse(Schedule::bookable()->whereKey($schedule->schedule_id)->exists());

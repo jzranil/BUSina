@@ -39,7 +39,6 @@ class PortalManagementTest extends TestCase
             ->assertRedirect(route('portal.buses.index'))
             ->assertSessionHas('success');
 
-        // input is normalised to upper case
         $this->assertDatabaseHas('buses', ['bus_number' => 'BUS010', 'plate_number' => 'ABC 1234']);
         $this->assertDatabaseHas('activity_logs', ['action' => 'bus.created']);
     }
@@ -105,7 +104,6 @@ class PortalManagementTest extends TestCase
 
     public function test_a_bus_cannot_be_on_two_overlapping_trips(): void
     {
-        // existing trip: 08:00, 5 hours long → busy until 13:00
         $existing = Schedule::factory()->create();
 
         $this->actingAs($this->employee)->post('/portal/schedules', [
@@ -115,7 +113,6 @@ class PortalManagementTest extends TestCase
             'departure_time' => '10:00',
         ])->assertSessionHasErrors('bus_id');
 
-        // after it arrives is fine
         $this->actingAs($this->employee)->post('/portal/schedules', [
             'bus_id' => $existing->bus_id,
             'route_id' => BusRoute::factory()->create()->route_id,

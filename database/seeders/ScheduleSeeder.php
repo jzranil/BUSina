@@ -7,16 +7,11 @@ use App\Models\BusRoute;
 use App\Models\Schedule;
 use Illuminate\Database\Seeder;
 
-/**
- * One trip per day for the next 7 days for each active bus, plus a completed trip from yesterday.
- * Each bus keeps to one route at one time of day, so no bus is double-booked.
- */
 class ScheduleSeeder extends Seeder
 {
     public function run(): void
     {
         $plan = [
-            // bus,     route,               time
             ['BUS001', 'Manila – Baguio',   '06:00:00'],
             ['BUS002', 'Manila – Batangas', '07:00:00'],
             ['BUS003', 'Manila – Baler',    '08:00:00'],

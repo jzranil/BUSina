@@ -12,14 +12,8 @@ class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
 
-    /**
-     * Validate and create a newly registered user.
-     *
-     * @param  array<string, string>  $input
-     */
     public function create(array $input): User
     {
-        // Accept "0917 123 4567" or "0917-123-4567"
         $input['contact_number'] = preg_replace('/[\s-]/', '', (string) ($input['contact_number'] ?? ''));
 
         Validator::make($input, [
@@ -32,7 +26,6 @@ class CreateNewUser implements CreatesNewUsers
             'contact_number.regex' => 'Enter a Philippine mobile number, like 09171234567 or +639171234567.',
         ])->validate();
 
-        // New sign-ups always get the database default role: customer
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],

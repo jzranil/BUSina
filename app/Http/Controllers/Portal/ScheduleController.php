@@ -12,14 +12,6 @@ use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    /**
-     * Trip list. INNER JOINs schedules with buses and routes so each row carries the
-     * bus and route columns, and filters can search across all three tables:
-     *   schedules.bus_id   = buses.bus_id
-     *   schedules.route_id = routes.route_id
-     * Archived (soft-deleted) buses still match the join, so their past trips stay listed.
-     * ?q= searches bus number, route name, origin and destination.
-     */
     public function index(Request $request)
     {
         $q = trim((string) $request->input('q', ''));
@@ -116,7 +108,6 @@ class ScheduleController extends Controller
         return redirect()->route('portal.schedules.index')->with('success', "Trip {$label} was deleted.");
     }
 
-    /** Dropdown options: only active buses and routes can be picked. */
     private function formOptions(): array
     {
         return [

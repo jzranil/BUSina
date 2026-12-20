@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Bus extends Model
 {
     use HasFactory;
-    use SoftDeletes; // delete() archives the bus (sets deleted_at); restore() brings it back
+    use SoftDeletes;
 
     protected $primaryKey = 'bus_id';
 

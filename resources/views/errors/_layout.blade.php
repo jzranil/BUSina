@@ -1,4 +1,3 @@
-{{-- Shared look for error pages. Kept dependency-free so it renders even when something else is broken. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

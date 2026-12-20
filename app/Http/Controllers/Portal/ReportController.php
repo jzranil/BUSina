@@ -11,10 +11,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/**
- * Admin reports: bookings, revenue and seat occupancy for trips departing in a date range.
- * Revenue and seats sold count only approved and boarded bookings.
- */
 class ReportController extends Controller
 {
     private const PAID_STATUSES = ['approved', 'boarded'];
@@ -50,7 +46,6 @@ class ReportController extends Controller
         ]);
     }
 
-    /** CSV download: ?type=reservations (every booking) or ?type=routes (per-route summary). */
     public function export(Request $request): StreamedResponse
     {
         [$from, $to] = $this->range($request);
@@ -61,7 +56,7 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($type, $from, $to) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows ₱ and – correctly
+            fwrite($out, "\xEF\xBB\xBF");
 
             if ($type === 'routes') {
                 fputcsv($out, ['Route', 'From', 'To', 'Trips', 'Seat capacity', 'Seats sold', 'Occupancy %', 'Revenue (PHP)']);
@@ -98,7 +93,6 @@ class ReportController extends Controller
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    /** @return array{0: Carbon, 1: Carbon} the departure-date range; defaults to the current month */
     private function range(Request $request): array
     {
         $data = $request->validate([
@@ -114,7 +108,6 @@ class ReportController extends Controller
         ];
     }
 
-    /** Reservations on trips departing between $from and $to. */
     private function reservations(Carbon $from, Carbon $to)
     {
         return Reservation::query()->whereHas('schedule', fn ($q) => $q
@@ -122,7 +115,6 @@ class ReportController extends Controller
             ->whereDate('departure_date', '<=', $to));
     }
 
-    /** One row per route: trips run, seats offered, seats sold, occupancy and revenue. */
     private function byRoute(Carbon $from, Carbon $to): Collection
     {
         return Schedule::query()

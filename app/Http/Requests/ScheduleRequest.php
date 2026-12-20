@@ -48,7 +48,6 @@ class ScheduleRequest extends FormRequest
                     return;
                 }
 
-                // The same bus cannot be on two trips at once.
                 $clash = Schedule::with('route')
                     ->where('bus_id', $this->bus_id)
                     ->where('status', '!=', 'canceled')
@@ -62,7 +61,6 @@ class ScheduleRequest extends FormRequest
                     $validator->errors()->add('bus_id', 'This bus is already assigned to '.$clash->label().' at that time.');
                 }
 
-                // When moving a trip to a smaller bus, existing bookings must still fit.
                 if ($schedule && (int) $this->bus_id !== (int) $schedule->bus_id) {
                     $highestBookedSeat = $schedule->heldSeats()->max('seat_number');
                     $capacity = Bus::find($this->bus_id)->seating_capacity;
@@ -74,7 +72,6 @@ class ScheduleRequest extends FormRequest
         ];
     }
 
-    /** Validated data with the time normalised to HH:MM:SS. */
     public function scheduleData(): array
     {
         $data = $this->validated();

@@ -6,9 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/**
- * Audit trail shown on the admin "Activity Logs" page. Write entries with App\Support\ActivityLogger.
- */
 class ActivityLog extends Model
 {
     protected $fillable = [

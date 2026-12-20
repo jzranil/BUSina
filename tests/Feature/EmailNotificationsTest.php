@@ -28,7 +28,7 @@ class EmailNotificationsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutDefer(); // run the deferred email right away so it can be asserted
+        $this->withoutDefer();
         Notification::fake();
 
         $this->trip = Schedule::factory()->create();
@@ -54,8 +54,6 @@ class EmailNotificationsTest extends TestCase
             fn (ReservationStatusNotification $n) => $n->event === $event
                 && ($byStaff === null || $n->canceledByStaff === $byStaff));
     }
-
-    // ---- Booking status emails ------------------------------------------------------
 
     public function test_customer_is_emailed_when_they_book(): void
     {
@@ -100,7 +98,6 @@ class EmailNotificationsTest extends TestCase
         $reservation = $this->book([5]);
         $this->service->approve($reservation, $this->employee);
 
-        // Approving twice fails validation, so no second email goes out
         $this->actingAs($this->employee)->patch("/portal/reservations/{$reservation->reservation_id}/approve")
             ->assertSessionHasErrors('status');
 
@@ -123,7 +120,7 @@ class EmailNotificationsTest extends TestCase
 
     public function test_a_mail_server_error_does_not_break_the_action(): void
     {
-        Notification::swap(app(ChannelManager::class)); // real sending again
+        Notification::swap(app(ChannelManager::class));
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1, 'mail.mailers.smtp.timeout' => 1]);
 
         $reservation = $this->book([6]);
@@ -139,8 +136,6 @@ class EmailNotificationsTest extends TestCase
 
         Notification::assertNothingSent();
     }
-
-    // ---- Email verification ---------------------------------------------------------
 
     public function test_new_sign_ups_get_a_verification_email_and_must_verify_before_booking(): void
     {

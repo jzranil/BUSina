@@ -1,5 +1,3 @@
-{{-- Password field (white background) with a "Show / Hide" text toggle, as in the mockup.
-     :toggle="false" hides the toggle (e.g. on "Confirm password"). --}}
 @props(['name' => 'password', 'label' => 'Password', 'required' => false, 'hint' => null, 'errorKey' => null, 'toggle' => true])
 @php
     $key = $errorKey ?? $name;

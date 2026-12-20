@@ -1,4 +1,3 @@
-{{-- Success / error messages from redirects ->with('success') / ->with('error') --}}
 @foreach (['success' => ['bg-emerald-50 border-emerald-200 text-emerald-800', 'check-circle'], 'error' => ['bg-red-50 border-red-200 text-red-800', 'alert']] as $key => [$classes, $icon])
     @if (session($key))
         <div x-data="{ show: true }" x-show="show" x-transition role="{{ $key === 'error' ? 'alert' : 'status' }}"
@@ -12,7 +11,6 @@
     @endif
 @endforeach
 
-{{-- Errors that don't belong to one field (e.g. "seat was just taken", "only pending can be approved") --}}
 @foreach (['status', 'schedule', 'passengers'] as $key)
     @error($key)
         <div role="alert" class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

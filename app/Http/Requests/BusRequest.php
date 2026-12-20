@@ -12,7 +12,7 @@ class BusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // access is checked by the role middleware on the route
+        return true;
     }
 
     protected function prepareForValidation(): void
@@ -46,7 +46,6 @@ class BusRequest extends FormRequest
                     return;
                 }
 
-                // Don't let capacity drop below a seat number that is already booked on an upcoming trip.
                 $highestBookedSeat = ReservationSeat::where('is_held', true)
                     ->whereHas('schedule', fn ($q) => $q->where('bus_id', $bus->bus_id)->whereDate('departure_date', '>=', today()))
                     ->max('seat_number');

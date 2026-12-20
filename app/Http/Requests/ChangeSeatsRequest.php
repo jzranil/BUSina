@@ -4,15 +4,10 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Customer changing the seats of a pending reservation.
- * Input: passengers[0][seat_number], passengers[0][passenger_name], ... (same count as booked)
- */
 class ChangeSeatsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Owner only, pending only, trip still open (ReservationPolicy::changeSeats)
         return $this->user()->can('changeSeats', $this->route('reservation'));
     }
 

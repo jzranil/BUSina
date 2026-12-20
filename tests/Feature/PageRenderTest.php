@@ -11,10 +11,6 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Opens every page as the right role, using the demo seed data,
- * so a broken view or missing variable fails the test suite.
- */
 class PageRenderTest extends TestCase
 {
     use RefreshDatabase;
@@ -83,7 +79,6 @@ class PageRenderTest extends TestCase
 
         $this->actingAs($customer)->get("/trips/{$trip->schedule_id}")->assertSee('Reserve seats');
 
-        // Pending booking: "Change seats" link and its seat map page
         $pending = $customer->reservations()->where('status', 'pending')->firstOrFail();
         $this->actingAs($customer)->get("/my/reservations/{$pending->reservation_id}")->assertSee('Change seats');
         $this->actingAs($customer)->get("/my/reservations/{$pending->reservation_id}/seats")->assertOk()->assertSee('Save new seats');

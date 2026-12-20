@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // One reservation = one booking by a customer, covering one or more seats (see reservation_seats).
         Schema::create('reservations', function (Blueprint $table) {
             $table->id('reservation_id');
             $table->string('booking_code', 12)->unique();

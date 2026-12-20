@@ -6,13 +6,11 @@
     display: none;
 }
 
-/* Hide the browser's own password "eye" (Microsoft Edge) — our fields have their own Show/Hide toggle */
 input::-ms-reveal,
 input::-ms-clear {
     display: none;
 }
 
-/* Shared BUSina UI classes, so every page looks the same */
 @layer components {
     .card {
         @apply bg-white rounded-2xl border border-slate-200 shadow-sm;

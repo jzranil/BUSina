@@ -70,13 +70,8 @@ class BusController extends Controller
         return redirect()->route('portal.buses.index')->with('success', "Bus {$bus->bus_number} was updated.");
     }
 
-    /**
-     * Soft delete: sets deleted_at. The row stays in the database, so past trips,
-     * bookings and reports keep their bus, and the bus can be restored later.
-     */
     public function destroy(Bus $bus)
     {
-        // A bus that still has trips to run cannot be deleted; past trips are fine.
         $upcoming = $bus->schedules()
             ->where('status', 'scheduled')
             ->whereDate('departure_date', '>=', today())
@@ -92,9 +87,6 @@ class BusController extends Controller
         return redirect()->route('portal.buses.index')->with('success', "Bus {$bus->bus_number} was deleted.");
     }
 
-    /**
-     * Brings a soft-deleted bus back by setting deleted_at to NULL.
-     */
     public function restore(int $id)
     {
         $bus = Bus::onlyTrashed()->findOrFail($id);

@@ -14,9 +14,6 @@ return new class extends Migration
             $table->foreignId('schedule_id')->constrained('schedules', 'schedule_id')->restrictOnDelete();
             $table->unsignedSmallInteger('seat_number');
             $table->string('passenger_name');
-            // TRUE while the seat is taken, NULL once released (reservation rejected or canceled).
-            // A unique index allows many NULLs, so a released seat can be booked again,
-            // but the database itself refuses two active bookings of the same seat on the same trip.
             $table->boolean('is_held')->nullable()->default(true);
             $table->timestamps();
 

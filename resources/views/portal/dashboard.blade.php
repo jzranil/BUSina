@@ -9,7 +9,6 @@
         <a href="{{ route('portal.schedules.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> New trip</a>
     </x-page-header>
 
-    {{-- Employees: approval queue first --}}
     @if (! $user->isAdmin())
         <div class="mb-6">@include('portal._pending-queue')</div>
     @endif
@@ -24,7 +23,6 @@
     </div>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-5">
-        {{-- 7-day booking trend --}}
         <div class="card p-5 xl:col-span-2">
             <h2 class="font-semibold text-slate-900">Bookings, last 7 days</h2>
             <p class="text-sm text-slate-500">New reservations per day</p>

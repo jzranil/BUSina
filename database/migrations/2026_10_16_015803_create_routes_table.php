@@ -13,9 +13,9 @@ return new class extends Migration
             $table->string('route_name');
             $table->string('departure_location');
             $table->string('destination');
-            $table->decimal('distance', 8, 2);                 // kilometers
-            $table->unsignedSmallInteger('duration_minutes');  // travel time, used to compute arrival
-            $table->decimal('fare', 8, 2);                      // price per seat, in PHP
+            $table->decimal('distance', 8, 2);
+            $table->unsignedSmallInteger('duration_minutes');
+            $table->decimal('fare', 8, 2);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
