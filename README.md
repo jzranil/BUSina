@@ -21,7 +21,7 @@ Open http://localhost:8000.
 After pulling changes that touch migrations, run `php artisan migrate:fresh --seed` again.
 This **wipes the local database** and recreates the demo data.
 
-To put the site online, follow [DEPLOY.md](DEPLOY.md) (Railway: app + MySQL).
+To put the site online, follow [DEPLOY.md](DEPLOY.md) (InfinityFree free hosting).
 
 ## Demo accounts
 
@@ -79,8 +79,8 @@ is not mass-assignable, so it can only be changed in code (e.g. by an admin scre
 
 ## Email setup (Gmail)
 
-On the live site (Railway) Gmail SMTP is blocked, so emails go through Brevo's API instead;
-see "Setting up Brevo" in [DEPLOY.md](DEPLOY.md).
+On the live site, emails can go through Brevo's API instead of Gmail SMTP;
+see "Email" in [DEPLOY.md](DEPLOY.md).
 
 By default `MAIL_MAILER=log`, so emails are written to `storage/logs/laravel.log` instead of being sent.
 To send real emails through Gmail:

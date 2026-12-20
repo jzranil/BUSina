@@ -12,7 +12,7 @@ use Symfony\Component\Mime\MessageConverter;
 /**
  * Sends mail through Brevo's HTTPS API (https://api.brevo.com/v3/smtp/email).
  *
- * Used on hosts that block SMTP ports, such as Railway's Trial and Hobby plans.
+ * Useful on hosts that block outgoing SMTP ports, since it only needs HTTPS.
  * Enable with MAIL_MAILER=brevo and BREVO_API_KEY in the environment.
  */
 class BrevoTransport extends AbstractTransport
