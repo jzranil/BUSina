@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Mail\BrevoTransport;
 use App\Models\Reservation;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->isProduction()) {
             URL::forceHttps();
         }
+
+        // MAIL_MAILER=brevo sends through Brevo's HTTPS API instead of SMTP
+        Mail::extend('brevo', fn () => new BrevoTransport(config('services.brevo.key')));
 
         // Password rule used everywhere (sign-up, reset, profile, admin): at least 8 characters with a number
         Password::defaults(fn () => Password::min(8)->numbers());

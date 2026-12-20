@@ -49,8 +49,26 @@ MAIL_FROM_NAME=BUSina
 ```
 
 **About email:** Railway blocks outgoing SMTP (Gmail on port 587) on the Trial and Hobby plans, so the Gmail
-settings that work on your computer will not work there. Keep `MAIL_MAILER=log` (emails appear in the deploy
-logs) unless the project is on Railway Pro, or switch to an email service with an HTTPS API.
+settings that work on your computer will not work there. BUSina sends through **Brevo's HTTPS API** instead
+(free: 300 emails a day). Until Brevo is set up, `MAIL_MAILER=log` writes emails to the deploy logs.
+
+### Setting up Brevo (real emails on the live site)
+
+1. Sign up at https://www.brevo.com (free plan).
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: use the address the emails should come from,
+   then click the link Brevo emails to that address to verify it.
+3. **SMTP & API → API keys → Generate a new API key** (https://app.brevo.com/settings/keys/api).
+   The key starts with `xkeysib-` and is shown only once.
+4. In Railway (app service → **Variables**) set:
+   ```
+   MAIL_MAILER=brevo
+   BREVO_API_KEY=<the xkeysib-... key>
+   MAIL_FROM_ADDRESS=<the sender you verified in step 2>
+   ```
+   and deploy. `MAIL_FROM_ADDRESS` must be exactly the verified sender, or Brevo rejects the email.
+
+If an email does not arrive, the deploy logs show Brevo's error message (for example an unverified sender).
+Free-plan emails carry a small "Sent with Brevo" footer.
 
 ## 3. Deploy settings
 
