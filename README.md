@@ -21,6 +21,8 @@ Open http://localhost:8000.
 After pulling changes that touch migrations, run `php artisan migrate:fresh --seed` again.
 This **wipes the local database** and recreates the demo data.
 
+To put the site online, follow [DEPLOY.md](DEPLOY.md) (Railway: app + MySQL).
+
 ## Demo accounts
 
 Created by `database/seeders/DatabaseSeeder.php`. These are local demo values only;
