@@ -79,6 +79,9 @@ is not mass-assignable, so it can only be changed in code (e.g. by an admin scre
 
 ## Email setup (Gmail)
 
+On the live site (Railway) Gmail SMTP is blocked, so emails go through Brevo's API instead;
+see "Setting up Brevo" in [DEPLOY.md](DEPLOY.md).
+
 By default `MAIL_MAILER=log`, so emails are written to `storage/logs/laravel.log` instead of being sent.
 To send real emails through Gmail:
 
