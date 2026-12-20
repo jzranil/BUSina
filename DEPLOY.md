@@ -1,99 +1,110 @@
-# Deploying BUSina on Railway
+# Deploying BUSina on InfinityFree
 
-BUSina runs on [Railway](https://railway.com) as two services in one project: the **app** (built from this
-GitHub repo) and a **MySQL** database. Railway builds Laravel apps with Railpack, which runs `composer install`,
-`npm run build` and the Laravel caches automatically.
+InfinityFree is free PHP + MySQL hosting with no terminal, so the site is uploaded ready to run:
+packages installed, styles built, and the database imported from a SQL file.
 
-## 1. Create the project
+## 1. Build the upload package (on your computer)
 
-1. Sign in at railway.com with GitHub and click **New Project → Deploy from GitHub repo → jzranil/BUSina**.
-2. In the same project click **+ Create → Database → MySQL**.
-3. Open the app service → **Settings → Networking → Generate Domain**. Copy the address
-   (for example `busina-production.up.railway.app`). Only the app needs a public domain; leave MySQL private.
+From the project folder, with XAMPP MySQL running:
 
-## 2. App variables
-
-Open the app service → **Variables → Raw Editor**, paste the block below and fill in the values marked `<...>`.
-`${{MySQL.…}}` are references to the MySQL service; if you renamed that service, use its name instead of `MySQL`.
-
-```
-APP_NAME=BUSina
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=<run "php artisan key:generate --show" on your computer and paste the result>
-APP_URL=https://<your generated domain>
-APP_TIMEZONE=Asia/Manila
-
-DB_CONNECTION=mysql
-DB_HOST=${{MySQL.MYSQLHOST}}
-DB_PORT=${{MySQL.MYSQLPORT}}
-DB_DATABASE=${{MySQL.MYSQLDATABASE}}
-DB_USERNAME=${{MySQL.MYSQLUSER}}
-DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
-
-SESSION_DRIVER=database
-SESSION_SECURE_COOKIE=true
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-LOG_CHANNEL=stderr
-LOG_LEVEL=info
-
-# Migrations run in the pre-deploy step below instead of at container start
-RAILPACK_SKIP_MIGRATIONS=true
-# First deploy: load the demo accounts and trips (only happens while the database has no users)
-SEED_DEMO_DATA=true
-
-MAIL_MAILER=log
-MAIL_FROM_ADDRESS=<your email>
-MAIL_FROM_NAME=BUSina
+```bash
+npm run build
+rm -rf deploy && mkdir -p deploy/htdocs
+git ls-files -z | xargs -0 cp --parents -t deploy/htdocs
+cp -r public/build deploy/htdocs/public/ && cp -r vendor deploy/htdocs/
+cd deploy/htdocs && composer install --no-dev --optimize-autoloader && cd ../..
 ```
 
-**About email:** Railway blocks outgoing SMTP (Gmail on port 587) on the Trial and Hobby plans, so the Gmail
-settings that work on your computer will not work there. BUSina sends through **Brevo's HTTPS API** instead
-(free: 300 emails a day). Until Brevo is set up, `MAIL_MAILER=log` writes emails to the deploy logs.
+Then add two files to `deploy/htdocs`:
 
-### Setting up Brevo (real emails on the live site)
+- **`.htaccess`** that sends every request to `public/` (so `.env`, `vendor/` and the app code are never served):
+  ```apache
+  <IfModule mod_rewrite.c>
+      RewriteEngine On
 
-1. Sign up at https://www.brevo.com (free plan).
-2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: use the address the emails should come from,
-   then click the link Brevo emails to that address to verify it.
-3. **SMTP & API → API keys → Generate a new API key** (https://app.brevo.com/settings/keys/api).
-   The key starts with `xkeysib-` and is shown only once.
-4. In Railway (app service → **Variables**) set:
-   ```
-   MAIL_MAILER=brevo
-   BREVO_API_KEY=<the xkeysib-... key>
-   MAIL_FROM_ADDRESS=<the sender you verified in step 2>
-   ```
-   and deploy. `MAIL_FROM_ADDRESS` must be exactly the verified sender, or Brevo rejects the email.
+      # Always use https://
+      RewriteCond %{HTTPS} off
+      RewriteCond %{HTTP:X-Forwarded-Proto} !https
+      RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 
-If an email does not arrive, the deploy logs show Brevo's error message (for example an unverified sender).
-Free-plan emails carry a small "Sent with Brevo" footer.
+      RewriteRule ^(.*)$ public/$1 [L]
+  </IfModule>
+  <FilesMatch "^\.env">
+      Require all denied
+  </FilesMatch>
+  Options -Indexes
+  ```
+- **`.env`** based on `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, a new `APP_KEY`
+  (`php artisan key:generate --show`), `QUEUE_CONNECTION=sync`, and the InfinityFree database details (step 3).
 
-## 3. Deploy settings
+The database file comes from a separate local database, so your own data is never touched:
 
-App service → **Settings → Deploy**:
+```bash
+mysql -u root -e "CREATE DATABASE busina_deploy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+DB_DATABASE=busina_deploy php artisan migrate --seed --force
+mysqldump -u root --single-transaction --no-tablespaces --skip-comments busina_deploy > deploy/busina.sql
+```
 
-- **Pre-deploy Command:** `sh ./railway/init-app.sh`
-  (runs `php artisan migrate --force`, and on the first deploy loads the demo data).
-  If it fails, Railway keeps the previous version online.
-- **Healthcheck Path:** `/up`
+`deploy/` is git-ignored because its `.env` holds real secrets.
 
-Then click **Deploy** (or push to `main`; Railway redeploys on every push).
+## 2. Create the InfinityFree site
 
-## 4. After the first deploy
+1. Sign up at https://www.infinityfree.com and create a hosting account with a free subdomain
+   (for example `busina.infinityfreeapp.com`). New subdomains can take a while to start working.
+2. In the control panel set **PHP version 8.2 or newer** if it is not already.
 
-1. Open the domain and log in with a demo account from README.md (for example `admin@busina.test` / `admin1234`).
-2. Change `SEED_DEMO_DATA` to `false` (optional; the seed already skips itself once users exist).
-3. Seeded trips start from the day of the first deploy. Before the demo, add upcoming trips in **Portal → Schedules**,
-   or reset the data: in the MySQL service delete its data (Data tab) and redeploy with `SEED_DEMO_DATA=true`.
+## 3. Database
+
+1. Control panel → **MySQL Databases** → create a database (for example `busina`).
+2. Note the **MySQL host** (like `sqlXXX.infinityfree.com`, not `localhost`), the **database name**,
+   the **username**, and the **password** (shown under the account's details).
+3. Open **phpMyAdmin** for that database → **Import** → choose `deploy/busina.sql` → **Go**.
+4. Put those four values in `deploy/htdocs/.env` (`DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`)
+   and set `APP_URL` to the site address.
+
+## 4. Upload
+
+Upload **everything inside** `deploy/htdocs` (including the hidden `.env` and `.htaccess`) into the site's
+`htdocs` folder, replacing the default `index2.html`. Use FileZilla with the FTP details from the control panel
+(about 8,600 files, so it takes a while), or upload the zip in the online File Manager and extract it there.
+
+## 5. HTTPS
+
+Free InfinityFree subdomains (like `*.infinityfree.me`) already have a shared SSL certificate, so there is
+nothing to request: `https://` works as soon as the site does. The `.htaccess` above sends every `http://` visit
+to `https://`, and links, forms and assets follow the address the visitor is on.
+
+Setting `APP_URL` in `.env` to `https://...` is optional; it only matters for links built outside a web request.
+On a custom domain, request a certificate under **Free SSL Certificates** first, and keep `http://` until it is active.
+
+## Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | admin@busina.test | admin1234 |
+| Employee | employee@busina.test | employee1234 |
+| Customer | customer@busina.test | customer1234 |
+| Customer | maria@busina.test | customer1234 |
+
+The seeded trips run for about a week from the day the SQL file was made. Add more in the portal
+(**Schedules → New trip**) before a demo if needed.
+
+## Email
+
+`MAIL_MAILER=log` writes emails to `storage/logs` instead of sending them. For real emails use Brevo's API
+(works over HTTPS, free for 300 emails a day):
+
+1. Activate a free account at https://www.brevo.com and verify a sender under **Senders**.
+2. **SMTP & API → API keys → Generate a new API key** (it starts with `xkeysib-`, shown once).
+3. In `.env` set `MAIL_MAILER=brevo`, `BREVO_API_KEY=<the key>` and `MAIL_FROM_ADDRESS=<the verified sender>`,
+   then upload `.env` again. If an email fails, `storage/logs/laravel.log` shows Brevo's reason.
 
 ## Troubleshooting
 
 | Problem | Fix |
-|---|---|
-| Page has no styling | Check the build log ran `npm run build`. Assets are built during deploy, not committed. |
-| "419 Page Expired" or login loops | `APP_URL` must be the exact `https://` domain, and `SESSION_SECURE_COOKIE=true`. |
-| 500 error | Look at **Deployments → View logs** (logs go to stderr). A missing `APP_KEY` is the most common cause. |
-| Pre-deploy failed | The log shows the failing migration; the old version stays live until it is fixed. |
-| Database connection refused | The `DB_*` references must point at the MySQL service name used in your project. |
+| --- | --- |
+| "500 Server Error" | Check `storage/logs/laravel.log` in the File Manager. Usually a wrong `DB_` value in `.env`. |
+| Page has no styles | `APP_URL` is `https://` but SSL is not active yet. Set it to `http://` until it is. |
+| "Unsupported cipher or incorrect key length" | `APP_KEY` must be the full `base64:...` value. |
+| "This site requires Javascript" | InfinityFree's visitor check; normal browsers pass it automatically. |
+| Table not found | The SQL file was not imported into the database named in `.env`. |

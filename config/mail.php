@@ -37,7 +37,7 @@ return [
 
     'mailers' => [
 
-        // Brevo HTTPS API (App\Mail\BrevoTransport). For hosts that block SMTP, e.g. Railway Trial/Hobby.
+        // Brevo HTTPS API (App\Mail\BrevoTransport). For hosts that block outgoing SMTP.
         'brevo' => [
             'transport' => 'brevo',
         ],

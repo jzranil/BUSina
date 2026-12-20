@@ -28,8 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // On the live site every link, form and asset uses https://
-        if ($this->app->isProduction()) {
+        // When APP_URL is https://, every link, form and asset uses https:// too.
+        // Keep APP_URL on http:// until the host's SSL certificate is active.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceHttps();
         }
 

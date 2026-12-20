@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# InfinityFree upload package (contains a real .env)
+/deploy
