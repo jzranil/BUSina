@@ -21,6 +21,12 @@ Then add two files to `deploy/htdocs`:
   ```apache
   <IfModule mod_rewrite.c>
       RewriteEngine On
+
+      # Always use https://
+      RewriteCond %{HTTPS} off
+      RewriteCond %{HTTP:X-Forwarded-Proto} !https
+      RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
       RewriteRule ^(.*)$ public/$1 [L]
   </IfModule>
   <FilesMatch "^\.env">
@@ -64,9 +70,12 @@ Upload **everything inside** `deploy/htdocs` (including the hidden `.env` and `.
 
 ## 5. HTTPS
 
-Control panel → **Free SSL Certificates** → request one for the subdomain and install it. It can take from
-a few minutes to over an hour to become active. Once `https://` works, change `APP_URL` in `.env` to `https://...`
-and upload `.env` again; every link then uses https.
+Free InfinityFree subdomains (like `*.infinityfree.me`) already have a shared SSL certificate, so there is
+nothing to request: `https://` works as soon as the site does. The `.htaccess` above sends every `http://` visit
+to `https://`, and links, forms and assets follow the address the visitor is on.
+
+Setting `APP_URL` in `.env` to `https://...` is optional; it only matters for links built outside a web request.
+On a custom domain, request a certificate under **Free SSL Certificates** first, and keep `http://` until it is active.
 
 ## Demo accounts
 
